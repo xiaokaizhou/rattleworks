@@ -1,0 +1,5 @@
+mat Ti6Al4V { E: 114e9, nu: 0.34, rho: 4430, Sy: 880e6 }
+sketch hub_prof { poly([(10,-21),(58,-21),(58,-12),(24,8),(18,21),(10,21)]) }
+body impeller = revolve(hub_prof, 360) |> circular_pattern(loft_blade(twist:42, naca:2412), 9) |> tpms_core(gyroid, cell:8.0)
+sim static(impeller, rpm: 45000, fix: "bore_r10")
+sim modal(impeller, modes: 4)

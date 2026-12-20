@@ -1,0 +1,59 @@
+-- SimProofs.antt
+-- RattleWorks v1.0.0 — Formal Proofs of Multiphysics CAE Invariants
+
+module RattleWorks.Sim.Proofs
+
+import RattleWorks.Sim.Invariants
+
+-- Theorem 1: D3Q19 Lattice Weight Partition of Unity in exact rational arithmetic
+-- 12/36 + 6*(2/36) + 12*(1/36) = (12 + 12 + 12)/36 = 36/36 = 1
+theorem d3q19_weights_sum_to_one :
+    (sum (q : Fin 19), d3q19_w_num q) = d3q19_w_den := by
+  -- 1 rest velocity (12) + 6 axial (6*2=12) + 12 diagonal (12*1=12) = 36
+  norm_num [d3q19_w_num, d3q19_w_den]
+
+-- Theorem 2: Positive Lattice Viscosity from BGK Stability
+theorem lbm_viscosity_pos (s : LbmStability) :
+    (s.tau - 0.5) / 3.0 > 0.0 := by
+  linarith [s.h_tau]
+
+-- Theorem 3: Isotropic Lamé & Bulk Modulus Positivity -> SPD Stiffness Matrix
+theorem elasticity_moduli_pos (m : MaterialProps) :
+    let G := m.E / (2.0 * (1.0 + m.nu))
+    let K_bulk := m.E / (3.0 * (1.0 - 2.0 * m.nu))
+    G > 0.0 /\ K_bulk > 0.0 := by
+  constructor
+  · apply div_pos m.h_E_pos; linarith [m.h_nu_lo]
+  · apply div_pos m.h_E_pos; linarith [m.h_nu_hi]
+
+-- Theorem 4: SPD Strain Energy Positivity under Essential (Dirichlet) BCs
+theorem strain_energy_pos {n : Nat} (K : Matrix Real n n) (hSPD : IsSPD n K)
+    (u : Vec Real n) (hu : u != 0) :
+    0.5 * dot u (matvec K u) > 0.0 := by
+  have h := hSPD.2 u hu
+  linarith
+
+-- Theorem 5: Goodman Equivalent Alternating Stress Non-Negativity & Positivity
+theorem goodman_eq_nonneg (sigma_a sigma_m S_u : Real)
+    (h : GoodmanSafe sigma_a sigma_m S_u) :
+    sigma_a / (1.0 - sigma_m / S_u) >= 0.0 := by
+  have hdenom : 1.0 - sigma_m / S_u > 0.0 := by
+    have : sigma_m / S_u < 1.0 := (div_lt_one h.2.2).mpr h.2.1
+    linarith
+  exact div_nonneg h.1 (le_of_lt hdenom)
+
+-- Theorem 6: Explicit Time-Step CFL Bounds Wave Traversal Per Step <= 1 Cell
+theorem cfl_bounds_courant (dt h_min c_wave : Real)
+    (h : ExplicitCFL dt h_min c_wave) :
+    c_wave * dt / h_min <= 1.0 := by
+  have hc : c_wave * dt <= h_min := by
+    exact (le_div_iff₀ h.2.2.1).mp h.2.2.2 |>.trans_eq rfl
+  exact (div_le_one h.2.1).mpr hc
+
+-- Theorem 7: SIMP Penalization Strictly Positive for All Admissible Densities
+theorem simp_stiffness_pos (rho rho_min p : Real)
+    (hr : SimpDensityValid rho rho_min) (hp : p >= 1.0) :
+    rho_min + (1.0 - rho_min) * (rho ^ p) > 0.0 := by
+  have hpow : rho ^ p >= 0.0 := rpow_nonneg (by linarith [hr.1, hr.2.1]) p
+  have hcoef : 1.0 - rho_min >= 0.0 := by linarith [hr.2.1, hr.2.2]
+  nlinarith [hr.1]

@@ -1,0 +1,7 @@
+mat SteelS355 { E: 210e9, nu: 0.30, rho: 7850, Sy: 355e6 }
+body gantry = weldment([
+  member(RHS_80x80x4, [-560,0,0], [-560,0,650]),
+  member(RHS_80x80x4, [ 560,0,0], [ 560,0,650]),
+  member(IBEAM_160x82, [-600,0,650], [600,0,650])
+])
+sim static(gantry, F_z: -15000) |> sim buckling(gantry)

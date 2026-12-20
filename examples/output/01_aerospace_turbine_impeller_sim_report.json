@@ -1,0 +1,29 @@
+{
+  "id": "01_aerospace_turbine_impeller",
+  "title": "Ti-6Al-4V Centrifugal Turbine Impeller (Ø120 mm, 9 Twisted Blades)",
+  "industry": "Aerospace Propulsion",
+  "material": "Ti-6Al-4V (E=114 GPa, rho=4430 kg/m3, Sy=880 MPa)",
+  "primary_study": "Centrifugal Static FEA (45,000 RPM) + Modal + Air CFD",
+  "topology": {
+    "vertices": 738,
+    "edges": 2160,
+    "triangles": 1440,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "half_edge_3F_eq_2E": true,
+    "volume_mm3": 209726.47,
+    "mass_g": 929.09
+  },
+  "simulation": {
+    "field_unit": "MPa",
+    "field_min": 14.2000,
+    "field_max": 146.9655,
+    "factor_of_safety": 5.988,
+    "headline_metric": "45k RPM vM_max=147.0 MPa (FOS=5.99), u_max=0.031 mm, f1=5340.8 Hz"
+  },
+  "timing_ms": {
+    "cad_rebuild_ms": 0.217,
+    "cae_solve_ms": 101.751,
+    "total_ms": 101.968
+  }
+}

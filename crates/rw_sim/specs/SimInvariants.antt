@@ -1,0 +1,58 @@
+-- SimInvariants.antt
+-- RattleWorks v1.0.0 — Formal Invariants for Multiphysics CAE & Topology Optimization
+
+module RattleWorks.Sim.Invariants
+
+-- Exact rational representation for lattice & elasticity invariants
+record Rat where
+  num : Int
+  den : Nat
+  den_pos : den > 0
+
+-- 1. Material admissibility invariants (isotropic linear elasticity)
+record MaterialProps where
+  E        : Real   -- Young's modulus (Pa)
+  nu       : Real   -- Poisson's ratio
+  rho      : Real   -- Mass density (kg/m^3)
+  yield_pa : Real   -- Yield strength (Pa)
+  ult_pa   : Real   -- Ultimate tensile strength (Pa)
+  k_cond   : Real   -- Thermal conductivity (W/(m*K))
+  h_E_pos  : E > 0.0
+  h_nu_lo  : nu > -1.0
+  h_nu_hi  : nu < 0.5
+  h_rho    : rho > 0.0
+  h_yld    : yield_pa > 0.0
+  h_ult    : ult_pa >= yield_pa
+  h_k_pos  : k_cond > 0.0
+
+-- 2. SPD Stiffness energy positivity predicate: forall u != 0, u^T K u > 0
+def IsSPD (n : Nat) (K : Matrix Real n n) : Prop :=
+  (forall i j : Fin n, K i j = K j i) /\
+  (forall u : Vec Real n, u != 0 -> dot u (matvec K u) > 0.0)
+
+-- 3. D3Q19 Lattice-Boltzmann exact rational weights (denominator 36)
+def d3q19_w_num (q : Fin 19) : Nat :=
+  if q.val == 0 then 12
+  else if q.val <= 6 then 2
+  else 1
+
+def d3q19_w_den : Nat := 36
+
+-- 4. LBM-BGK stability invariant (relaxation time & CFL / Mach condition)
+record LbmStability where
+  tau    : Real
+  u_lat  : Real
+  h_tau  : tau > 0.5          -- ensures lattice viscosity nu_lat = (tau - 0.5)/3 > 0
+  h_mach : abs u_lat < 0.577350269  -- Ma < 1 (c_s = 1/sqrt(3))
+
+-- 5. Goodman fatigue positivity invariant
+def GoodmanSafe (sigma_a sigma_m S_u : Real) : Prop :=
+  sigma_a >= 0.0 /\ sigma_m < S_u /\ S_u > 0.0
+
+-- 6. Explicit Verlet CFL stability condition (drop / elastodynamics)
+def ExplicitCFL (dt h_min c_wave : Real) : Prop :=
+  dt > 0.0 /\ h_min > 0.0 /\ c_wave > 0.0 /\ dt <= h_min / c_wave
+
+-- 7. SIMP density admissibility invariant
+def SimpDensityValid (rho rho_min : Real) : Prop :=
+  rho_min > 0.0 /\ rho_min <= rho /\ rho <= 1.0

@@ -1,0 +1,23 @@
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+//! Lock-free Atomic State & SSE Live Sync Broadcaster (`rw_mcp::live_sync`)
+//! Ensures every Agent MCP tool mutation pushes an atomic, monotonic frame to RattleWorks Studio GUI.
+
+ghost { from Rattle.rw_core.specs.LiveSyncProtocol use MonotonicSeq ValidSyncFrame };
+
+pub struct SyncFrameHeader {
+    pub seq: u64,
+    pub tool_name: &'static str,
+    pub v_cnt: u32,
+    pub e_cnt: u32,
+    pub t_cnt: u32,
+    pub fos: f64,
+}
+
+pub fn next_sync_seq(prev: u64) -> u64
+requires { prev < 18446744073709551615 }
+ensures { |nxt: u64| MonotonicSeq(prev as usize, nxt as usize) }
+{
+    prev + 1
+}

@@ -1,0 +1,4 @@
+mat PC_ABS_CF15 { E: 6.8e9, nu: 0.36, rho: 1240, Sy: 78e6 }
+body shell_body = nurbs_canopy(240, 240, 48) |> arms(4) |> shell(t: 2.2)
+mfg mold_split(shell_body, parting_z: 0.0, draft_min_deg: 1.5)
+sim plastics(shell_body, T_melt: 265, T_mold: 75) |> sim drop(shell_body, H: 3.5)

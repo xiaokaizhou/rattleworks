@@ -1,0 +1,48 @@
+// thermal_cfd.rt — RattleWorks v1.0.0 Thermal Conduction & D3Q19 LBM-BGK CFD
+module rattleworks.sim.thermal_cfd
+
+extern "C" {
+  fn rw_sim_thermal(grid: &Grid, mat: &Material, params: &ThermalParams, out: &mut ThermalResult) -> i32;
+  fn rw_sim_cfd(grid: &Grid, params: &CfdParams, out: &mut CfdResult) -> i32;
+}
+
+pub struct ThermalParams {
+  is_dirichlet:   &[u8],
+  dirichlet_temp: &[f64],
+  heat_gen_w_m3:  &[f64],
+  h_conv:         f64,   // Robin convection W/(m^2*K)
+  t_ambient:      f64,   // deg C
+  tol:            f64,
+  max_iter:       i32,
+}
+
+pub struct ThermalResult {
+  temp_c:             Vec<f32>,
+  temp_min_c:         f64,
+  temp_max_c:         f64,
+  delta_t_c:          f64,
+  thermal_stress_mpa: f64,   // E * alpha * dT / (1 - nu)
+  max_expansion_mm:   f64,
+  iterations:         i32,
+  rel_res:            f64,
+}
+
+pub struct CfdParams {
+  u_inlet_lat:  f64,
+  tau:          f64,     // invariant: tau > 0.5
+  rho_phys:     f64,
+  u_inlet_phys: f64,
+  char_len_m:   f64,
+  steps:        i32,
+}
+
+pub struct CfdResult {
+  vel_mag_m_s:      Vec<f32>,
+  vel_xyz_m_s:      Vec<f32>,
+  pressure_pa:      Vec<f32>,
+  peak_vel_m_s:     f64,
+  pressure_drop_pa: f64,
+  reynolds:         f64,
+  drag_force_n:     f64,
+  drag_coeff_cd:    f64,
+}

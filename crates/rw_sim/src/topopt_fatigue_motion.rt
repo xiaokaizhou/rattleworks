@@ -1,0 +1,37 @@
+// topopt_fatigue_motion.rt — RattleWorks v1.0.0 Fatigue, Motion, Drop, SIMP & Plastics
+module rattleworks.sim.topopt_fatigue_motion
+
+extern "C" {
+  fn rw_sim_fatigue(grid: &Grid, mat: &Material, vm_mpa: &[f32], params: &FatigueParams, out: &mut FatigueResult) -> i32;
+  fn rw_sim_motion(params: &MotionParams, out: &mut MotionResult);
+  fn rw_sim_drop(mat: &Material, params: &DropParams, out: &mut DropResult);
+  fn rw_sim_topopt(grid: &Grid, mat: &Material, fixed: &[u8], force: &[f64], params: &TopOptParams, out: &mut TopOptResult) -> i32;
+  fn rw_sim_plastics(grid: &Grid, params: &PlasticsParams, out: &mut PlasticsResult) -> i32;
+}
+
+pub struct FatigueParams {
+  stress_ratio_r: f64,
+  n_req_cycles:   f64,
+  endurance_frac: f64,   // default 0.5
+}
+
+pub struct TopOptParams {
+  vol_frac:     f64,     // [0.25, 0.65]
+  penal:        f64,     // p = 3.0
+  r_min:        f64,     // 1.5 voxels
+  rho_cut:      f64,     // 0.5 iso-density threshold
+  max_iters:    i32,     // 15..25 OC loops
+  pcg_max_iter: i32,
+}
+
+pub struct PlasticsParams {
+  gate_cells:       &[i32],
+  n_gates:          i32,
+  flow_speed_m_s:   f64,
+  viscosity_pa_s:   f64,
+  wall_thickness_m: f64,
+  t_melt_c:         f64,
+  t_mold_c:         f64,
+  t_eject_c:        f64,
+  alpha_th_m2_s:    f64,
+}

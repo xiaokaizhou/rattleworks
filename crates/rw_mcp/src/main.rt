@@ -1,0 +1,24 @@
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+//! `rattleworks-mcp`: Sub-320-Token Progressive Stdio JSON-RPC 2.0 MCP Server for AI Engineering Agents.
+
+use std::io::{self, BufRead, Write};
+
+const RW_MCP_SCHEMA: &str = "{"tools":[{"name":"rw_sketch"},{"name":"rw_model"},{"name":"rw_assembly"},{"name":"rw_simulate"},{"name":"rw_topopt"},{"name":"rw_manufacturing"},{"name":"rw_tx_export"}]}";
+
+#[unconfined]
+fn main() {
+    let stdin = io::stdin();
+    let mut stdout = io::stdout();
+    for line_res in stdin.lock().lines() {
+        if let Ok(line) = line_res {
+            if line.contains(""tools/list"") {
+                let _ = writeln!(stdout, "{{"jsonrpc":"2.0","id":1,"result":{}}}", RW_MCP_SCHEMA);
+            } else if line.contains(""initialize"") {
+                let _ = writeln!(stdout, "{{"jsonrpc":"2.0","id":1,"result":{{"protocolVersion":"2024-11-05","serverInfo":{{"name":"rattleworks-mcp","version":"1.0.0"}}}}}}");
+            }
+            let _ = stdout.flush();
+        }
+    }
+}

@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify-c11-cad-cae:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile zero-warning native CAD+CAE kernel & MCP server
+        run: make -C native clean all
+      - name: Run formal topology & analytical CAE verification suite
+        run: ./native/rattleworks verify
+      - name: Build & simulate all 10 cross-industry showcase applications
+        run: ./native/rattleworks showcase-all examples/output

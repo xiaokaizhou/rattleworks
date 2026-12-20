@@ -1,0 +1,31 @@
+// modal_buckling.rt — RattleWorks v1.0.0 Modal & Linear Eigenvalue Buckling
+module rattleworks.sim.modal_buckling
+
+extern "C" {
+  fn rw_sim_modal(grid: &Grid, mat: &Material, fixed_dof: &[u8], n_modes: i32, max_sub_iter: i32, out: &mut ModalResult) -> i32;
+  fn rw_sim_buckling(grid: &Grid, mat: &Material, prestress: &StaticResult, fixed_dof: &[u8], max_iter: i32, out: &mut BucklingResult) -> i32;
+}
+
+pub struct ModalResult {
+  n_modes: i32,          // up to 4
+  freq_hz: [f64; 4],     // sorted fundamental frequencies
+  modes:   Vec<f64>,     // M-normalized 3D mode shapes
+}
+
+pub struct BucklingResult {
+  blf:        f64,       // Buckling Load Factor lambda_cr
+  mode:       Vec<f64>,  // critical buckling mode shape
+  iterations: i32,
+}
+
+pub fn solve_modal(grid: &Grid, mat: &Material, fixed_dof: &[u8], n_modes: i32) -> Result<ModalResult, i32> {
+  let mut res = ModalResult::default();
+  let rc = rw_sim_modal(grid, mat, fixed_dof, n_modes, 20, &mut res);
+  if rc == 0 { Ok(res) } else { Err(rc) }
+}
+
+pub fn solve_buckling(grid: &Grid, mat: &Material, prestress: &StaticResult, fixed_dof: &[u8]) -> Result<BucklingResult, i32> {
+  let mut res = BucklingResult::default();
+  let rc = rw_sim_buckling(grid, mat, prestress, fixed_dof, 25, &mut res);
+  if rc == 0 { Ok(res) } else { Err(rc) }
+}

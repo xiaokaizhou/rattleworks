@@ -1,0 +1,4 @@
+mat CuC11000 { k: 388, E: 117e9, nu: 0.34, rho: 8940, alpha: 16.7e-6 }
+body base = box(160, 110, 8) |> pattern_grid(cyl(r: 2.5, h: 10), nx: 8, ny: 6)
+sim thermal(base, Q_watts: 1200, h_conv: 4500, T_amb: 30.0)
+sim cfd(base, fluid: "water_glycol_50", u_in: 0.45)

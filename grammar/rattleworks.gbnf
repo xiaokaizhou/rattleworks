@@ -1,0 +1,22 @@
+root        ::= ws stmt (ws stmt)* ws
+stmt        ::= mat-decl | sketch-decl | body-decl | asm-decl | sim-stmt | mfg-stmt | tx-stmt
+mat-decl    ::= "mat" ws ident ws "{" ws kv-list ws "}"
+sketch-decl ::= "sketch" ws ident ws "{" ws sk-cmd (";" ws sk-cmd)* ws "}"
+sk-cmd      ::= ident "(" ws arg-list? ws ")"
+body-decl   ::= ("body" | "part") ws ident ws "=" ws expr (ws "|>" ws call)*
+asm-decl    ::= "asm" ws ident ws "=" ws call (ws "|>" ws call)*
+sim-stmt    ::= "sim" ws sim-type "(" ws arg-list ws ")"
+sim-type    ::= "static" | "modal" | "buckling" | "thermal" | "cfd" | "fatigue" | "motion" | "drop" | "plastics"
+mfg-stmt    ::= "mfg" ws ("flat_pattern" | "mold_split" | "gdt_blueprint" | "cnc_gcode") "(" ws arg-list ws ")"
+tx-stmt     ::= "tx" ws ("checkpoint" | "rollback" | "diff" | "export") "(" ws arg-list? ws ")"
+expr        ::= call | ident | number | string | array
+call        ::= ident "(" ws arg-list? ws ")"
+arg-list    ::= arg (ws "," ws arg)*
+arg         ::= (ident ws ":" ws)? expr
+kv-list     ::= kv (ws "," ws kv)*
+kv          ::= ident ws ":" ws expr
+array       ::= "[" ws (expr (ws "," ws expr)*)? ws "]"
+ident       ::= [a-zA-Z_] [a-zA-Z0-9_]*
+number      ::= "-"? [0-9]+ ("." [0-9]+)? ([eE] [+-]? [0-9]+)?
+string      ::= "\"" [^"\\]* "\""
+ws          ::= ([ \t\r\n] | "//" [^\n]* "\n")*

@@ -1,0 +1,29 @@
+{
+  "id": "09_hydraulic_manifold_poppet_valve",
+  "title": "316L Stainless 35 MPa Hydraulic Manifold Block & Spring-Loaded Poppet Valve",
+  "industry": "Fluid Power & Process Valves",
+  "material": "316L Stainless Steel (E=193 GPa, rho=8000 kg/m3, Sy=290 MPa)",
+  "primary_study": "35 MPa Pressure Vessel FEA (Lame Verification) + Internal Oil CFD",
+  "topology": {
+    "vertices": 626,
+    "edges": 1860,
+    "triangles": 1240,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "half_edge_3F_eq_2E": true,
+    "volume_mm3": 365019.62,
+    "mass_g": 2920.16
+  },
+  "simulation": {
+    "field_unit": "m_per_s",
+    "field_min": 0.2000,
+    "field_max": 12.1519,
+    "factor_of_safety": 4.001,
+    "headline_metric": "35 MPa Lame vM=72.5 MPa (FOS=4.00), Oil CFD v_max=12.15 m/s, dP=68229 Pa"
+  },
+  "timing_ms": {
+    "cad_rebuild_ms": 0.167,
+    "cae_solve_ms": 1.458,
+    "total_ms": 1.625
+  }
+}

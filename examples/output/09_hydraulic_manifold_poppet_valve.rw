@@ -1,0 +1,4 @@
+mat SS316L { E: 193e9, nu: 0.30, rho: 8000, Sy: 290e6 }
+body manifold = box(110, 90, 85) |> shell(t: 14) |> ports("SAE-8", 4)
+part poppet = revolve(poppet_cone_45deg, 360) |> spring(R: 7, r: 1.2, turns: 4)
+sim static(manifold, p_internal_mpa: 35.0) |> sim cfd(manifold, fluid: "ISO_VG46")

@@ -1,0 +1,9 @@
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+//! `rattleworks`: Formally Verified CLI Entry Point for RattleWorks v1.0.0.
+
+#[unconfined]
+fn main() {
+    println!("RattleWorks v1.0.0 (Rattle + AnTT Verified CAD/CAE/CAM Kernel)");
+}

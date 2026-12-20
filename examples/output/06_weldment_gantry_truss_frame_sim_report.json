@@ -1,0 +1,29 @@
+{
+  "id": "06_weldment_gantry_truss_frame",
+  "title": "Steel S355 Heavy CNC Portal Gantry Weldment Frame (RHS 80x80x4 + IPE 160)",
+  "industry": "Structural Weldments & Heavy Machinery",
+  "material": "EN 10025 S355 Structural Steel (E=210 GPa, Sy=355 MPa)",
+  "primary_study": "Automated Weldment Cut List + 15 kN Static Deflection + Eigenvalue Buckling",
+  "topology": {
+    "vertices": 48,
+    "edges": 108,
+    "triangles": 72,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "half_edge_3F_eq_2E": true,
+    "volume_mm3": 77772800.00,
+    "mass_g": 610516.48
+  },
+  "simulation": {
+    "field_unit": "mm",
+    "field_min": 0.0000,
+    "field_max": 0.0740,
+    "factor_of_safety": 17.230,
+    "headline_metric": "15 kN center defl=0.074 mm (<0.15 mm), Buckling BLF=1356.1, CutList=6 pcs (70.9 kg)"
+  },
+  "timing_ms": {
+    "cad_rebuild_ms": 0.870,
+    "cae_solve_ms": 3.878,
+    "total_ms": 4.748
+  }
+}

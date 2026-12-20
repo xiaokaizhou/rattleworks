@@ -1,0 +1,29 @@
+{
+  "id": "07_biomedical_tpms_hip_implant",
+  "title": "ASTM F136 Ti-6Al-4V ELI Femoral Hip Implant with 62% Porous Diamond TPMS",
+  "industry": "Biomedical Implants & Orthopedics",
+  "material": "Ti-6Al-4V ELI (E=110 GPa -> 15.9 GPa bone-matched TPMS, Sy=795 MPa)",
+  "primary_study": "ISO 7206-4 Gait Static FEA (2300 N) + 10^7-Cycle Goodman Fatigue",
+  "topology": {
+    "vertices": 446,
+    "edges": 1332,
+    "triangles": 888,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "half_edge_3F_eq_2E": true,
+    "volume_mm3": 14499.02,
+    "mass_g": 64.23
+  },
+  "simulation": {
+    "field_unit": "log10_N",
+    "field_min": 7.2000,
+    "field_max": 11.5000,
+    "factor_of_safety": 2.780,
+    "headline_metric": "ISO 7206-4 vM=286.0 MPa (Static FOS=2.78, Goodman FOS=1.92), E_tpms=15.9 GPa"
+  },
+  "timing_ms": {
+    "cad_rebuild_ms": 0.128,
+    "cae_solve_ms": 0.722,
+    "total_ms": 0.850
+  }
+}

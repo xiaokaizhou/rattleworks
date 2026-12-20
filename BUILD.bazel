@@ -1,0 +1,30 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library")
+
+package(default_visibility = ["//visibility:public"])
+
+rattle_library(
+    name = "rw_core",
+    srcs = glob(["crates/rw_core/src/*.rt"]),
+    specs = glob(["crates/rw_core/specs/*.antt"]),
+    proofs = glob(["crates/rw_core/proofs/*.antt"]),
+)
+
+rattle_library(
+    name = "rw_sim",
+    srcs = glob(["crates/rw_sim/src/*.rt"]),
+    specs = glob(["crates/rw_sim/specs/*.antt"]),
+    proofs = glob(["crates/rw_sim/proofs/*.antt"]),
+    deps = [":rw_core"],
+)
+
+rattle_binary(
+    name = "rattleworks",
+    srcs = ["crates/rw_cli/src/main.rt"],
+    deps = [":rw_core", ":rw_sim"],
+)
+
+rattle_binary(
+    name = "rattleworks_mcp",
+    srcs = ["crates/rw_mcp/src/main.rt"],
+    deps = [":rw_core", ":rw_sim"],
+)

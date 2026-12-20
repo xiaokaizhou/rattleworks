@@ -1,0 +1,13 @@
+from Rattle.core.specs.Numbers.F64.Properties use IsFinite
+
+-- Monotonic sequence invariant for lock-free Agent -> GUI state synchronization
+abbrev pub MonotonicSeq : (prev_seq next_seq : ℕ) → Type 0
+MonotonicSeq prev_seq next_seq = prev_seq < next_seq
+
+-- Atomic frame invariant: every broadcast frame carries a closed 2-manifold (3F == 2E)
+abbrev pub ValidSyncFrame : (seq v e f bnd nm : ℕ) → Type 0
+ValidSyncFrame seq v e f bnd nm =
+  (0 < seq) × (bnd ≡ 0) × (nm ≡ 0) × ((3 * f) ≡ (2 * e))
+
+def pub witness_initial_sync_seq : MonotonicSeq 0 1
+witness_initial_sync_seq = refl

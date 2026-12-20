@@ -1,0 +1,10 @@
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+//! RattleWorks Formally Verified Parametric CAD, Sheet Metal, Weldment, Assembly, Mold & CAM Crate (`rw_core`).
+
+pub mod sketch;
+pub mod features;
+pub mod sheet_metal;
+pub mod weldment;
+pub mod assembly_cam_drafting;

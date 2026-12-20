@@ -1,0 +1,18 @@
+from Rattle.core.specs.Numbers.F64.Properties use IsFinite
+
+abbrev pub ValidKFactor : (k : F64) → Type 0
+ValidKFactor k = IsFinite k × (0.25 ≤ k) × (k ≤ 0.50)
+
+abbrev pub ValidThickness : (t : F64) → Type 0
+ValidThickness t = IsFinite t × (0.0 < t)
+
+abbrev pub ValidBendRadius : (r : F64) → Type 0
+ValidBendRadius r = IsFinite r × (0.0 ≤ r)
+
+abbrev pub BendAllowanceDef : (theta r k t ba : F64) → Type 0
+BendAllowanceDef theta r k t ba =
+  IsFinite ba × (ba ≡ theta * (r + k * t))
+
+def pub clamp_k_factor (k : F64) : F64
+clamp_k_factor k =
+  if k < 0.25 then 0.25 else (if k > 0.50 then 0.50 else k)

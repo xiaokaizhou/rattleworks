@@ -1,0 +1,23 @@
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+ghost { from Rattle.rw_core.specs.SheetMetalKFactor use ValidKFactor ValidThickness BendAllowanceDef };
+
+pub struct RwSheetMetalParams {
+    pub thickness_mm: f64,
+    pub k_factor: f64,
+    pub width_mm: f64,
+    pub base_length_mm: f64,
+}
+
+pub fn compute_bend_allowance(theta_rad: f64, radius_mm: f64, k_factor: f64, thickness_mm: f64) -> f64
+requires {
+    theta_rad > 0.0 && radius_mm >= 0.0
+        && ValidKFactor(k_factor) && ValidThickness(thickness_mm)
+}
+ensures { |ba: f64|
+    BendAllowanceDef(theta_rad, radius_mm, k_factor, thickness_mm, ba)
+}
+{
+    theta_rad * (radius_mm + k_factor * thickness_mm)
+}

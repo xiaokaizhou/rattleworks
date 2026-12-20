@@ -1,0 +1,33 @@
+# Compiled native & Bazel binaries (never commit binaries)
+build/
+bazel-*/
+native/rattleworks
+native/rattleworks-mcp
+native/*.stripped
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+*.out
+
+# Live Agent -> GUI sync runtime state files
+.rattleworks_live_state.json*
+live_state.json*
+
+# Reproducible heavy binary exports (regenerated in < 1s via `./native/rattleworks showcase-all`)
+examples/output/*.glb
+examples/output/*.step
+examples/output/*.stl
+examples/output/*.svg
+examples/output/*.dxf
+examples/output/*.nc
+
+# Python / OS / Editor caches
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

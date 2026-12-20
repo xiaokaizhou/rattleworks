@@ -1,0 +1,12 @@
+module(
+    name = "rattleworks",
+    version = "1.0.0",
+)
+
+bazel_dep(name = "rules_shell", version = "0.3.0")
+
+# Links against Anthropic Rattle + AnTT cubical proof assistant (https://github.com/anthropics/rattle)
+local_path_override(
+    module_name = "rattle",
+    path = "../rattle/rattle",
+)

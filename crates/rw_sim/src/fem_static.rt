@@ -1,0 +1,37 @@
+// fem_static.rt — RattleWorks v1.0.0 3D Q1 Hex Linear Static Structural FEA
+module rattleworks.sim.fem_static
+
+extern "C" {
+  fn rw_sim_static(grid: &Grid, mat: &Material, params: &StaticParams, out: &mut StaticResult) -> i32;
+}
+
+pub struct StaticParams {
+  fixed_dof:    &[u8],
+  force_n:      &[f64],
+  gravity:      [f64; 3],
+  omega:        [f64; 3],
+  omega_origin: [f64; 3],
+  tol:          f64,     // default 1e-6
+  max_iter:     i32,     // default 2000
+}
+
+pub struct StaticResult {
+  disp_m:            Vec<f64>,   // [3 * n_active_nodes]
+  von_mises_mpa:     Vec<f32>,   // [n_cells]
+  stress6_pa:        Vec<f32>,   // [6 * n_active_cells]
+  u_max_mm:          f64,
+  von_mises_max_mpa: f64,
+  principal_max_mpa: f64,
+  principal_min_mpa: f64,
+  strain_energy_j:   f64,
+  fos:               f64,
+  rel_res:           f64,
+  iterations:        i32,
+}
+
+pub fn solve_static(grid: &Grid, mat: &Material, params: &StaticParams) -> Result<StaticResult, i32> {
+  // Requires: mat.E > 0, -1 < mat.nu < 0.5, Dirichlet BCs remove all 6 rigid-body modes
+  let mut res = StaticResult::default();
+  let rc = rw_sim_static(grid, mat, params, &mut res);
+  if rc == 0 { Ok(res) } else { Err(rc) }
+}

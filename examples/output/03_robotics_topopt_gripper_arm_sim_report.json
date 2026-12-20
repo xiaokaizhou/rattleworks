@@ -1,0 +1,29 @@
+{
+  "id": "03_robotics_topopt_gripper_arm",
+  "title": "Al 7075-T6 3D SIMP Topology-Optimized Cobot Gripper Arm (-55% Mass)",
+  "industry": "Robotics & Automation",
+  "material": "Al 7075-T6 (E=71.7 GPa, rho=2810 kg/m3, Sy=503 MPa)",
+  "primary_study": "3D SIMP Topology Optimization (vf=0.45) + 250 N Static FEA + Buckling",
+  "topology": {
+    "vertices": 136,
+    "edges": 372,
+    "triangles": 248,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "half_edge_3F_eq_2E": true,
+    "volume_mm3": 32199.96,
+    "mass_g": 90.48
+  },
+  "simulation": {
+    "field_unit": "SIMP_rho",
+    "field_min": 0.1000,
+    "field_max": 1.0000,
+    "factor_of_safety": 14.800,
+    "headline_metric": "SIMP vf=0.31 (-55% mass), vM=2.7 MPa (FOS=14.80), tip_u=0.013 mm"
+  },
+  "timing_ms": {
+    "cad_rebuild_ms": 0.053,
+    "cae_solve_ms": 13.508,
+    "total_ms": 13.561
+  }
+}

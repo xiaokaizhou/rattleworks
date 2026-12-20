@@ -1,0 +1,29 @@
+{
+  "id": "02_automotive_planetary_gearbox",
+  "title": "AISI 4140 EV Planetary Gearset (18T Sun + 3x18T Planet + Ring + Preload Spring)",
+  "industry": "Automotive Powertrain",
+  "material": "AISI 4140 Hardened Steel (E=205 GPa, Sy=655 MPa, Su=1020 MPa)",
+  "primary_study": "Assembly Interference (0.00 mm) + RK4 Motion (120 Nm, 4:1) + 10^7 S-N Fatigue",
+  "topology": {
+    "vertices": 2052,
+    "edges": 6126,
+    "triangles": 4084,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "half_edge_3F_eq_2E": true,
+    "volume_mm3": 1170.15,
+    "mass_g": 9.19
+  },
+  "simulation": {
+    "field_unit": "MPa",
+    "field_min": 12.0000,
+    "field_max": 207.4000,
+    "factor_of_safety": 3.158,
+    "headline_metric": "T_out=472.8 Nm (DLF=1.439), Root vM=207.4 MPa (FOS=3.16), N_f=1.00e+12 cyc"
+  },
+  "timing_ms": {
+    "cad_rebuild_ms": 0.898,
+    "cae_solve_ms": 0.657,
+    "total_ms": 1.555
+  }
+}

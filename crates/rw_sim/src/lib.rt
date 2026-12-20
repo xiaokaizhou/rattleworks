@@ -1,0 +1,9 @@
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+//! RattleWorks Formally Verified Multiphysics CAE & SIMP Topology Optimization Crate (`rw_sim`).
+
+pub mod fem_static;
+pub mod modal_buckling;
+pub mod thermal_cfd;
+pub mod topopt_fatigue_motion;

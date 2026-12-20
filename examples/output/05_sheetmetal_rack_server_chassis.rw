@@ -1,0 +1,4 @@
+mat Al5052 { E: 70.3e9, nu: 0.33, rho: 2680, Sy: 193e6 }
+body chassis = sheet_metal(base: [430, 260], t: 1.5, K: 0.42, R: 2.0, flanges: [44, 44])
+mfg flat_pattern(chassis, format: "dxf+svg")
+sim modal(chassis, modes: 4, fix: "rack_ears")

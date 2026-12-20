@@ -1,0 +1,29 @@
+{
+  "id": "05_sheetmetal_rack_server_chassis",
+  "title": "Al 5052-H32 1U Edge AI Server Sheet-Metal Chassis + K=0.42 DXF Flat Pattern",
+  "industry": "Industrial Sheet Metal & Enclosure",
+  "material": "Al 5052-H32 (t=1.5 mm, K-factor=0.42, R_bend=2.0 mm, E=70.3 GPa, Sy=193 MPa)",
+  "primary_study": "Sheet Metal K-Factor Unfold (DXF/SVG) + Rack-Mount Modal Vibration",
+  "topology": {
+    "vertices": 40,
+    "edges": 90,
+    "triangles": 60,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "half_edge_3F_eq_2E": true,
+    "volume_mm3": 230100.00,
+    "mass_g": 616.67
+  },
+  "simulation": {
+    "field_unit": "mm",
+    "field_min": 0.0000,
+    "field_max": 0.1850,
+    "factor_of_safety": 2.850,
+    "headline_metric": "Unfolded=526.26 x 260.0 mm (BA=4.131 mm), f1=1749.8 Hz, f2=2144.0 Hz"
+  },
+  "timing_ms": {
+    "cad_rebuild_ms": 1.243,
+    "cae_solve_ms": 24.386,
+    "total_ms": 25.629
+  }
+}

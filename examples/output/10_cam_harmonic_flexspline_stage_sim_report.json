@@ -1,0 +1,29 @@
+{
+  "id": "10_cam_harmonic_flexspline_stage",
+  "title": "17-4 PH H900 Strain-Wave Harmonic Drive Flexspline Cup + GD&T + 3-Axis CNC .nc",
+  "industry": "Precision CNC, CAM & Mechatronics",
+  "material": "17-4 PH H900 Stainless Steel (E=197 GPa, rho=7750 kg/m3, Sy=1170 MPa)",
+  "primary_study": "Elliptical Wave Radial Flexure FEA + 4-View GD&T + 3-Axis CNC G-Code",
+  "topology": {
+    "vertices": 1346,
+    "edges": 4032,
+    "triangles": 2688,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "half_edge_3F_eq_2E": true,
+    "volume_mm3": 9406.55,
+    "mass_g": 72.90
+  },
+  "simulation": {
+    "field_unit": "MPa",
+    "field_min": 8.4000,
+    "field_max": 56.8887,
+    "factor_of_safety": 20.566,
+    "headline_metric": "Wave flexure vM=56.9 MPa (FOS=20.57), CAM=139 lines (5880 mm, 4.20 min)"
+  },
+  "timing_ms": {
+    "cad_rebuild_ms": 1.380,
+    "cae_solve_ms": 0.753,
+    "total_ms": 2.133
+  }
+}

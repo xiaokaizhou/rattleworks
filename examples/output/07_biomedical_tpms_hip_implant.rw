@@ -1,0 +1,4 @@
+mat Ti6Al4V_ELI { E: 110e9, nu: 0.34, rho: 4430, Sy: 795e6, Su: 860e6 }
+body stem = loft([distal_tip, mid_diaphysis, prox_metaphysis, morse_taper_12_14])
+stem = stem |> tpms_zone(diamond, z_range: [55, 105], porosity: 0.62)
+sim static(stem, F_gait: 2300) |> sim fatigue(stem, cycles: 1e7, R: 0.10)

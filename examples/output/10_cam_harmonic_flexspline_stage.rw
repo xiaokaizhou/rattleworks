@@ -1,0 +1,4 @@
+mat SS17_4PH_H900 { E: 197e9, nu: 0.27, rho: 7750, Sy: 1170e6 }
+body flexcup = revolve(cup_profile_t0p8, 360) |> ext_spline(teeth: 60, m: 0.75, width: 14)
+mfg gdt_blueprint(flexcup, views: 4) |> mfg cnc_gcode(flexcup, stepover: 6.0, stepdown: 8.0)
+sim static(flexcup, wave_radial_disp_mm: 0.45)

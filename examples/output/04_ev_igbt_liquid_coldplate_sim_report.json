@@ -1,0 +1,29 @@
+{
+  "id": "04_ev_igbt_liquid_coldplate",
+  "title": "C11000 Copper 800V SiC Inverter Micro-Pin-Fin Liquid Cold Plate (1200 W)",
+  "industry": "EV Power Electronics & Thermal",
+  "material": "C11000 Electrolytic Copper (k=388 W/m*K, E=117 GPa, Sy=220 MPa)",
+  "primary_study": "3D Coupled Conduction-Convection Thermal (1200 W) + D3Q19 Internal CFD",
+  "topology": {
+    "vertices": 1256,
+    "edges": 3474,
+    "triangles": 2316,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "half_edge_3F_eq_2E": true,
+    "volume_mm3": 149800.00,
+    "mass_g": 1339.21
+  },
+  "simulation": {
+    "field_unit": "degC",
+    "field_min": 35.3110,
+    "field_max": 74.5478,
+    "factor_of_safety": 1.894,
+    "headline_metric": "T_max=74.5 C (dT=39.2 K @ 1.2 kW), CFD dP=8916 Pa, warpage=0.105 mm"
+  },
+  "timing_ms": {
+    "cad_rebuild_ms": 0.332,
+    "cae_solve_ms": 1.729,
+    "total_ms": 2.061
+  }
+}

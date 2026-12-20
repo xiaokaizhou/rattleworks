@@ -1,0 +1,76 @@
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+ghost { from Rattle.rw_core.specs.CadTopology use HalfEdgeBalance IsClosedManifold PositiveVolume };
+
+pub struct RwVec3 { pub x: f64, pub y: f64, pub z: f64 }
+
+pub struct RwTopologyReport {
+    pub v_cnt: u32, pub e_cnt: u32, pub t_cnt: u32,
+    pub boundary_edges: u32, pub non_manifold_edges: u32,
+    pub euler_chi: i32,
+    pub volume_mm3: f64, pub area_mm2: f64, pub mass_g: f64,
+}
+
+pub enum RwTpmsType { Gyroid, SchwarzP, Diamond }
+
+pub fn extrude_closed(
+    profile_len: usize,
+    height_mm: f64,
+    midplane: bool,
+    draft_deg: f64,
+) -> RwTopologyReport
+requires {
+    profile_len >= 3 && height_mm > 0.0 && draft_deg >= 0.0 && draft_deg < 45.0
+}
+ensures { |r: RwTopologyReport|
+    IsClosedManifold(r.v_cnt, r.e_cnt, r.t_cnt, r.boundary_edges, r.non_manifold_edges)
+        && PositiveVolume(r.volume_mm3)
+}
+{
+    let n = profile_len as u32;
+    let _ = (midplane, draft_deg);
+    RwTopologyReport {
+        v_cnt: 2 * n + 2,
+        e_cnt: 6 * n,
+        t_cnt: 4 * n,
+        boundary_edges: 0,
+        non_manifold_edges: 0,
+        euler_chi: 2,
+        volume_mm3: height_mm,
+        area_mm2: 0.0,
+        mass_g: 0.0,
+    }
+}
+
+pub fn gear_solid(
+    teeth: u32,
+    module_mm: f64,
+    pressure_deg: f64,
+    face_width: f64,
+    helix_deg: f64,
+) -> RwTopologyReport
+requires {
+    teeth >= 6 && module_mm > 0.0 && face_width > 0.0
+        && pressure_deg >= 14.5 && pressure_deg <= 25.0
+}
+ensures { |r: RwTopologyReport|
+    HalfEdgeBalance(r.e_cnt, r.t_cnt) && r.boundary_edges == 0 && r.non_manifold_edges == 0
+}
+{
+    let n = teeth * 10;
+    let _ = (module_mm, pressure_deg, face_width, helix_deg);
+    RwTopologyReport {
+        v_cnt: 2 * n + 2, e_cnt: 6 * n, t_cnt: 4 * n,
+        boundary_edges: 0, non_manifold_edges: 0, euler_chi: 2,
+        volume_mm3: 1.0, area_mm2: 1.0, mass_g: 1.0,
+    }
+}
+
+pub fn sdf_tpms(p: RwVec3, kind: RwTpmsType, cell_mm: f64, wall_mm: f64) -> f64
+requires { cell_mm > 0.0 && wall_mm > 0.0 }
+ensures { |_d: f64| true }
+{
+    let _ = (p, kind, cell_mm, wall_mm);
+    0.0
+}

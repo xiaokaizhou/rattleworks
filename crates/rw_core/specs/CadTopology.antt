@@ -1,0 +1,17 @@
+from Rattle.core.specs.Numbers.F64.Properties use IsFinite
+
+abbrev pub HalfEdgeBalance : (edges triangles : ℕ) → Type 0
+HalfEdgeBalance edges triangles = (3 * triangles) ≡ (2 * edges)
+
+abbrev pub EulerChar : (v e f : ℕ) → ℤ
+EulerChar v e f = (intPos v - intPos e) + intPos f
+
+abbrev pub IsClosedManifold : (v e f boundary non_manifold : ℕ) → Type 0
+IsClosedManifold v e f boundary non_manifold =
+  (boundary ≡ 0) × (non_manifold ≡ 0) × HalfEdgeBalance e f
+
+abbrev pub PositiveVolume : (vol_mm3 : F64) → Type 0
+PositiveVolume vol_mm3 = IsFinite vol_mm3 × (0.0 < vol_mm3)
+
+abbrev pub EulerGenus : (v e f g : ℕ) → Type 0
+EulerGenus v e f g = EulerChar v e f ≡ (2 - 2 * intPos g)

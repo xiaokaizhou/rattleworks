@@ -1,0 +1,37 @@
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+ghost { from Rattle.rw_core.specs.CadTopology use HalfEdgeBalance };
+
+pub enum RwMateType { Coincident, Concentric, Distance, GearRatio }
+
+pub struct RwMoldAudit {
+    pub pct_green_safe: f64,
+    pub pct_yellow_thin: f64,
+    pub pct_red_undercut: f64,
+    pub core_tris: u32,
+    pub cavity_tris: u32,
+}
+
+pub struct RwCamStats {
+    pub path_length_mm: f64,
+    pub cycle_time_min: f64,
+    pub line_count: u32,
+}
+
+pub fn mold_partition_valid(audit: &RwMoldAudit) -> bool
+requires { true }
+ensures { |ok: bool|
+    (!ok) || (audit.pct_green_safe + audit.pct_yellow_thin + audit.pct_red_undercut >= 99.9)
+}
+{
+    let sum = audit.pct_green_safe + audit.pct_yellow_thin + audit.pct_red_undercut;
+    sum >= 99.9 && sum <= 100.1
+}
+
+pub fn cam_cycle_time_min(path_length_mm: f64, feed_mm_min: f64) -> f64
+requires { path_length_mm >= 0.0 && feed_mm_min > 0.0 }
+ensures { |t: f64| t >= 0.0 }
+{
+    path_length_mm / feed_mm_min
+}

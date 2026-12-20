@@ -1,0 +1,33 @@
+from Rattle.rw_core.specs.CadTopology use HalfEdgeBalance IsClosedManifold EulerGenus
+from Rattle.rw_core.specs.SheetMetalKFactor use ValidKFactor BendAllowanceDef
+from Rattle.rw_core.specs.SketchConstraints use ResidualConverged
+
+def pub witness_box_half_edge : HalfEdgeBalance 18 12
+witness_box_half_edge = refl
+
+def pub witness_box_manifold : IsClosedManifold 8 18 12 0 0
+witness_box_manifold = (refl , refl , witness_box_half_edge)
+
+def pub witness_box_genus0 : EulerGenus 8 18 12 0
+witness_box_genus0 = refl
+
+def pub witness_revolve_ring_half_edge : HalfEdgeBalance 288 192
+witness_revolve_ring_half_edge = refl
+
+def pub witness_revolve_ring_genus1 : EulerGenus 96 288 192 1
+witness_revolve_ring_genus1 = refl
+
+def pub witness_gear16_half_edge : HalfEdgeBalance 960 640
+witness_gear16_half_edge = refl
+
+def pub witness_gear16_manifold : IsClosedManifold 322 960 640 0 0
+witness_gear16_manifold = (refl , refl , witness_gear16_half_edge)
+
+def pub witness_spring_half_edge : HalfEdgeBalance 1176 784
+witness_spring_half_edge = refl
+
+def pub witness_nurbs_half_edge : HalfEdgeBalance 480 320
+witness_nurbs_half_edge = refl
+
+def pub witness_sheet_metal_k40 : ValidKFactor 0.40
+witness_sheet_metal_k40 = (refl , refl , refl)

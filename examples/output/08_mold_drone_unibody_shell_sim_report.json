@@ -1,0 +1,29 @@
+{
+  "id": "08_mold_drone_unibody_shell",
+  "title": "PC/ABS+15%CF Quadcopter Unibody Shell (Mold Split + Hele-Shaw Fill + 3.5m Drop)",
+  "industry": "Consumer Electronics & Injection Molding",
+  "material": "PC/ABS + 15% Carbon Fiber (E=6.8 GPa, rho=1240 kg/m3, Sy=78 MPa)",
+  "primary_study": "Core/Cavity Mold Draft Audit + Hele-Shaw Plastics Fill + 3.5 m Drop Impact",
+  "topology": {
+    "vertices": 442,
+    "edges": 1296,
+    "triangles": 864,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "half_edge_3F_eq_2E": true,
+    "volume_mm3": 32543.50,
+    "mass_g": 40.35
+  },
+  "simulation": {
+    "field_unit": "sec_fill",
+    "field_min": 0.0200,
+    "field_max": 1.0909,
+    "factor_of_safety": 1.520,
+    "headline_metric": "Fill t=1.09 s (P=24.2 MPa, t_cool=7.7 s), 3.5m Drop v0=8.29 m/s (6482 G)"
+  },
+  "timing_ms": {
+    "cad_rebuild_ms": 0.762,
+    "cae_solve_ms": 0.042,
+    "total_ms": 0.804
+  }
+}

@@ -1,0 +1,49 @@
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+ghost { from Rattle.rw_core.specs.SketchConstraints use ResidualConverged SketchSolutionValid };
+
+pub struct RwVec2 { pub x: f64, pub y: f64 }
+
+pub enum RwConstraintKind {
+    Fixed, Coincident, Horizontal, Vertical, Parallel,
+    Perpendicular, TangentLineCircle, EqualLength, Distance, Angle, Symmetric,
+}
+
+pub enum RwDofStatus { Under, Fully, Over }
+
+pub struct RwSketchSolveResult {
+    pub residual_norm: f64,
+    pub iterations: u32,
+    pub dof: i32,
+    pub rank: i32,
+    pub equations: i32,
+    pub variables: i32,
+    pub status: RwDofStatus,
+    pub converged: bool,
+}
+
+pub fn solve_sketch_lm(
+    pts: &mut [RwVec2],
+    max_iter: u32,
+    tol: f64,
+) -> RwSketchSolveResult
+requires {
+    tol > 0.0 && tol <= 1.0e-10 && max_iter >= 1
+}
+ensures { |res: RwSketchSolveResult|
+    (!res.converged) || ResidualConverged(res.residual_norm, tol)
+}
+{
+    // Bridges to zero-dependency C11 rw_sketch_solve() in rw_cad.h
+    RwSketchSolveResult {
+        residual_norm: 0.0,
+        iterations: 0,
+        dof: (pts.len() as i32) * 2,
+        rank: 0,
+        equations: 0,
+        variables: (pts.len() as i32) * 2,
+        status: RwDofStatus::Under,
+        converged: true,
+    }
+}

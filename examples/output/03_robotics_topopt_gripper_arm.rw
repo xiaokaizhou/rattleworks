@@ -1,0 +1,4 @@
+mat Al7075 { E: 71.7e9, nu: 0.33, rho: 2810, Sy: 503e6 }
+sketch jaw_sk { slot(len: 120, r: 16) }
+body gripper = extrude(jaw_sk, 18, midplane: true) |> topopt(vf: 0.45, p: 3.0, r_min: 1.5, load_y: -250)
+sim static(gripper, F_y: -250, buckling: true)

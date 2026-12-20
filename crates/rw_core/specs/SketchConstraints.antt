@@ -1,0 +1,12 @@
+from Rattle.core.specs.Numbers.F64.Properties use IsFinite
+
+abbrev pub ResidualConverged : (res_norm tol : F64) → Type 0
+ResidualConverged res_norm tol = IsFinite res_norm × (res_norm < tol)
+
+abbrev pub DofClassification : (vars rank eqs : ℕ) → Type 0
+DofClassification vars rank eqs =
+  ((rank < eqs) × (eqs ≡ eqs)) ⊎ ((vars ≡ rank) ⊎ (rank < vars))
+
+abbrev pub SketchSolutionValid : (res_norm : F64) (vars rank : ℕ) → Type 0
+SketchSolutionValid res_norm vars rank =
+  ResidualConverged res_norm 1.0e-10 × (rank ≤ vars)

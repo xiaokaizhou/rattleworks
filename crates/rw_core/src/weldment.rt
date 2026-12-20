@@ -1,0 +1,26 @@
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+ghost { from Rattle.rw_core.specs.CadTopology use IsClosedManifold };
+
+pub enum RwProfileType { RhsRectTube, IBeam, CChannel, LAngle, RoundPipe }
+
+pub struct RwCutListEntry {
+    pub profile: RwProfileType,
+    pub count: u32,
+    pub total_length_mm: f64,
+    pub total_mass_g: f64,
+}
+
+pub fn profile_area_mm2(profile: RwProfileType, a: f64, b: f64, t: f64) -> f64
+requires { a > 0.0 && b > 0.0 && t > 0.0 }
+ensures { |area: f64| area > 0.0 }
+{
+    match profile {
+        RwProfileType::RhsRectTube => a * b - (a - 2.0 * t) * (b - 2.0 * t),
+        RwProfileType::IBeam       => 2.0 * a * t + (b - 2.0 * t) * t,
+        RwProfileType::CChannel    => 2.0 * a * t + (b - 2.0 * t) * t,
+        RwProfileType::LAngle      => (a + b - t) * t,
+        RwProfileType::RoundPipe   => 3.141592653589793 * (a * a - (a - t) * (a - t)),
+    }
+}
