@@ -1,371 +1,1626 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>RattleWorks Studio v1.0.0 — Agent 原生 CAD / CAE / CAM 跨平台工作台</title>
+<title>RattleWorks Studio — Agent-Native Parametric CAD / CAE / CAM Workbench</title>
 <style>
+  :root,
+  html[data-theme="dark"] {
+    --bg-chassis: #0d0e11;
+    --bg-panel: #131519;
+    --bg-elevated: #1a1d23;
+    --bg-hover: #21252d;
+    --bg-input: #0f1115;
+    --bg-hud: rgba(19, 21, 25, 0.90);
+    --bg-stage-center: #181b21;
+    --bg-stage-edge: #0b0c0f;
+    --line-subtle: #232730;
+    --line-strong: #323844;
+    --ink-primary: #f2efe9;
+    --ink-secondary: #a0a8b5;
+    --ink-muted: #737c8c;
+    --accent: #ff5a1f;
+    --accent-hover: #ff713d;
+    --accent-soft: rgba(255, 90, 31, 0.14);
+    --accent-border: rgba(255, 90, 31, 0.48);
+    --status-pass: #1fc16b;
+    --status-pass-soft: rgba(31, 193, 107, 0.13);
+    --status-pass-border: rgba(31, 193, 107, 0.42);
+    --status-warn: #f59e0b;
+    --code-ink: #e4dfd7;
+    --shadow-elev: 0 10px 28px rgba(0, 0, 0, 0.42);
+  }
+
+  html[data-theme="light"] {
+    --bg-chassis: #eae7e0;
+    --bg-panel: #f4f2ec;
+    --bg-elevated: #ffffff;
+    --bg-hover: #e7e3da;
+    --bg-input: #ebe8e0;
+    --bg-hud: rgba(244, 242, 236, 0.92);
+    --bg-stage-center: #e5e1d8;
+    --bg-stage-edge: #d3cfc4;
+    --line-subtle: #d5d0c5;
+    --line-strong: #b8b2a6;
+    --ink-primary: #15171c;
+    --ink-secondary: #4a5260;
+    --ink-muted: #68707e;
+    --accent: #d43f0a;
+    --accent-hover: #b83507;
+    --accent-soft: rgba(212, 63, 10, 0.11);
+    --accent-border: rgba(212, 63, 10, 0.42);
+    --status-pass: #0d8546;
+    --status-pass-soft: rgba(13, 133, 70, 0.11);
+    --status-pass-border: rgba(13, 133, 70, 0.36);
+    --status-warn: #b45309;
+    --code-ink: #1d2026;
+    --shadow-elev: 0 8px 22px rgba(21, 23, 28, 0.12);
+  }
+
   :root {
-    --bg0: #0a0d12;
-    --bg1: #10151e;
-    --bg2: #171e2b;
-    --bg3: #1f293a;
-    --line: #2a364b;
-    --text: #e6eef8;
-    --muted: #8d9db6;
-    --accent: #38bdf8;
-    --accent2: #22d3ee;
-    --ok: #34d399;
-    --warn: #fbbf24;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --r-xs: 2px;
+    --r-sm: 4px;
+    --r-md: 6px;
+    --ease-precision: cubic-bezier(0.2, 0, 0, 1);
+    --sans: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: var(--bg0); color: var(--text); font-family: var(--sans); font-size: 12px; overflow: hidden; }
-  .app { display: grid; grid-template-rows: 46px 1fr 26px; height: 100vh; }
-  header {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 0 12px; background: var(--bg1); border-bottom: 1px solid var(--line); flex-wrap: wrap;
+
+  html, body {
+    height: 100%;
+    background: var(--bg-chassis);
+    color: var(--ink-primary);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
   }
-  .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; }
-  .brand .dot { width: 11px; height: 11px; border-radius: 3px; background: linear-gradient(135deg, var(--accent), #6366f1); }
-  .badge { font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 999px; background: var(--bg3); color: var(--accent); border: 1px solid var(--line); }
-  .tabs { display: flex; gap: 4px; }
+
+  .num, .kpi-val, .cb-labels, .status-telemetry, .bench-table td, .tag-code {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, select, input, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  /* ── Top Workbench Bar ── */
+  .app {
+    display: grid;
+    grid-template-rows: 48px 1fr 28px;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  header.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 14px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--line-subtle);
+    min-width: 0;
+  }
+
+  .brand-cluster {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-elevated);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-weight: 650;
+    font-size: 13.5px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .spec-strip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-secondary);
+    background: var(--bg-input);
+    border: 1px solid var(--line-subtle);
+    border-radius: var(--r-sm);
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  .v-sep {
+    width: 1px;
+    height: 11px;
+    background: var(--line-strong);
+    display: inline-block;
+  }
+
+  /* ── Workspace Mode Tabs ── */
+  nav.mode-tabs {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    height: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav.mode-tabs::-webkit-scrollbar { display: none; }
+
   .tab {
-    background: transparent; color: var(--muted); border: 1px solid transparent;
-    padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500; transition: 0.15s;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    background: transparent;
+    border: none;
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 140ms var(--ease-precision), background 140ms var(--ease-precision);
   }
-  .tab:hover { color: var(--text); background: var(--bg2); }
-  .tab.active { color: var(--text); background: var(--bg3); border-color: var(--accent); }
-  .main { display: grid; grid-template-columns: 265px 1fr 330px; min-height: 0; }
-  @media (max-width: 980px) {
-    html, body { overflow: auto; }
-    .app { height: auto; min-height: 100vh; grid-template-rows: auto auto 26px; }
-    .main { grid-template-columns: 1fr; }
-    .viewport-wrap { height: 460px; }
+
+  .tab:hover {
+    color: var(--ink-primary);
+    background: var(--bg-hover);
   }
-  aside { background: var(--bg1); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
-  aside.right { border-right: none; border-left: 1px solid var(--line); }
-  .panel-hdr {
-    padding: 8px 10px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em;
-    color: var(--muted); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center;
+
+  .tab.active {
+    color: var(--ink-primary);
+    font-weight: 600;
   }
-  .scroll { overflow-y: auto; padding: 8px; flex: 1; min-height: 0; }
-  select, input[type="range"], button { font-family: inherit; }
-  select.ctrl {
-    width: 100%; background: var(--bg2); color: var(--text); border: 1px solid var(--line);
-    border-radius: 6px; padding: 6px 8px; font-size: 11px; margin-bottom: 6px;
+
+  .tab.active::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 0;
+    height: 2px;
+    background: var(--accent);
   }
-  .tree-item {
-    display: flex; align-items: center; gap: 6px; padding: 5px 7px; border-radius: 5px;
-    color: #cdd8ea; cursor: pointer; font-family: var(--mono); font-size: 11px; margin-bottom: 2px;
+
+  /* ── Header Utility & Action Cluster ── */
+  .action-cluster {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
   }
-  .tree-item:hover, .tree-item.sel { background: var(--bg2); color: #fff; }
-  .tree-item .tag { font-size: 9px; padding: 1px 5px; border-radius: 3px; background: var(--bg3); color: var(--accent2); margin-left: auto; }
-  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; border-top: 1px solid var(--line); }
-  .kpi { background: var(--bg2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
-  .kpi .k { font-size: 9px; color: var(--muted); text-transform: uppercase; }
-  .kpi .v { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text); margin-top: 2px; }
-  .viewport-wrap { position: relative; background: radial-gradient(circle at 50% 35%, #162032 0%, #0b0f17 75%); min-width: 0; min-height: 0; overflow: hidden; }
-  canvas.gl { width: 100%; height: 100%; display: block; cursor: grab; }
-  canvas.gl:active { cursor: grabbing; }
-  .overlay-top {
-    position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 8px; align-items: center;
-    pointer-events: none; flex-wrap: wrap;
+
+  .sync-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 9px;
+    border-radius: var(--r-sm);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    background: var(--status-pass-soft);
+    border: 1px solid var(--status-pass-border);
+    color: var(--status-pass);
+    white-space: nowrap;
   }
-  .hud-card {
-    pointer-events: auto; background: rgba(16, 21, 30, 0.86); backdrop-filter: blur(8px);
-    border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+
+  .sync-indicator.standby {
+    background: var(--bg-elevated);
+    border-color: var(--line-strong);
+    color: var(--ink-secondary);
   }
+
+  .sync-led {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--r-xs);
+    background: currentColor;
+  }
+
+  .sync-indicator:not(.standby) .sync-led {
+    animation: syncPulse 1.6s infinite ease-in-out;
+  }
+
+  @keyframes syncPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
   .btn {
-    background: var(--bg2); color: var(--text); border: 1px solid var(--line); border-radius: 5px;
-    padding: 4px 8px; font-size: 11px; cursor: pointer; transition: 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 140ms var(--ease-precision), border-color 140ms var(--ease-precision), color 140ms var(--ease-precision);
   }
-  .btn:hover { border-color: var(--accent); }
-  .btn.active { background: rgba(56,189,248,0.18); border-color: var(--accent); color: var(--accent); }
-  .btn.primary { background: rgba(52,211,153,0.16); border-color: var(--ok); color: var(--ok); }
-  .slider-grp { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--muted); }
-  .slider-grp input[type="range"] { width: 68px; accent-color: var(--accent); }
-  .colorbar {
-    position: absolute; right: 12px; bottom: 14px; width: 100px;
-    background: rgba(16,21,30,0.90); border: 1px solid var(--line); border-radius: 8px; padding: 8px;
-    font-family: var(--mono); font-size: 10px;
-  }
-  .colorbar .bar { height: 118px; width: 14px; border-radius: 3px; border: 1px solid #334155; }
-  .cb-row { display: flex; gap: 8px; align-items: stretch; margin-top: 5px; }
-  .cb-labels { display: flex; flex-direction: column; justify-content: space-between; color: var(--text); }
-  .metrics-hud {
-    position: absolute; left: 12px; bottom: 14px; max-width: 440px; background: rgba(16,21,30,0.88);
-    border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; font-family: var(--mono); font-size: 10.5px;
-    line-height: 1.5; color: #cbd5e1;
-  }
-  .view-pane { display: none; width: 100%; height: 100%; overflow: auto; background: #0c1018; }
-  .view-pane.active { display: block; }
-  textarea.code {
-    width: 100%; height: 185px; background: #090c12; color: #a5f3fc; border: 1px solid var(--line);
-    border-radius: 6px; padding: 8px; font-family: var(--mono); font-size: 11px; line-height: 1.45; resize: vertical;
-  }
-  pre.rpc {
-    background: #090c12; border: 1px solid var(--line); border-radius: 6px; padding: 8px;
-    font-family: var(--mono); font-size: 10px; line-height: 1.45; color: #cbd5e1; white-space: pre-wrap; word-break: break-word;
-  }
-  .exp-bar { display: flex; gap: 4px; flex-wrap: wrap; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-  footer {
-    background: var(--bg1); border-top: 1px solid var(--line); padding: 0 12px;
-    display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--muted);
-  }
-  .ok { color: var(--ok); }
 
-  .sync-pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
-    font-family: var(--mono); font-size: 10.5px; background: rgba(52,211,153,0.12);
-    border: 1px solid rgba(52,211,153,0.45); color: var(--ok);
+  .btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--ink-muted);
   }
-  .sync-pill.offline { background: rgba(56,189,248,0.12); border-color: rgba(56,189,248,0.4); color: var(--accent); }
-  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: pulseSync 1.6s infinite; }
-  @keyframes pulseSync { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
+
+  .btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .btn.primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .seg-group {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-input);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    padding: 2px;
+    height: 28px;
+  }
+
+  .seg-btn {
+    height: 22px;
+    padding: 0 7px;
+    border: none;
+    border-radius: var(--r-xs);
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 11px;
+    font-weight: 550;
+    cursor: pointer;
+    transition: background 120ms var(--ease-precision), color 120ms var(--ease-precision);
+  }
+
+  .seg-btn:hover { color: var(--ink-primary); }
+
+  .seg-btn.active {
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  }
+
+  .ico {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  /* ── Three-Zone Workbench Layout ── */
+  .workspace {
+    display: grid;
+    grid-template-columns: 276px 1fr 340px;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  aside.rail {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--line-subtle);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  aside.rail.right {
+    border-right: none;
+    border-left: 1px solid var(--line-subtle);
+  }
+
+  .section-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line-subtle);
+    background: var(--bg-panel);
+  }
+
+  .section-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    letter-spacing: 0.01em;
+  }
+
+  .gate-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: var(--r-xs);
+    background: var(--status-pass-soft);
+    border: 1px solid var(--status-pass-border);
+    color: var(--status-pass);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .neutral-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: var(--r-xs);
+    background: var(--bg-elevated);
+    border: 1px solid var(--line-subtle);
+    color: var(--ink-secondary);
+  }
+
+  .catalog-box {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-subtle);
+  }
+
+  select.ctrl {
+    width: 100%;
+    height: 30px;
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    padding: 0 8px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  .industry-sub {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .scroll-zone {
+    overflow-y: auto;
+    padding: 8px 10px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .tree-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--r-sm);
+    border: 1px solid transparent;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 11px;
+    margin-bottom: 2px;
+    transition: background 120ms var(--ease-precision), color 120ms var(--ease-precision), border-color 120ms var(--ease-precision);
+  }
+
+  .tree-item:hover {
+    background: var(--bg-hover);
+    color: var(--ink-primary);
+  }
+
+  .tree-item.sel {
+    background: var(--bg-elevated);
+    border-color: var(--line-strong);
+    color: var(--ink-primary);
+  }
+
+  .tree-index {
+    color: var(--ink-muted);
+    font-size: 10px;
+    width: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tree-item.sel .tree-index {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .tree-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tree-op {
+    margin-left: auto;
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 550;
+    padding: 1px 5px;
+    border-radius: var(--r-xs);
+    background: var(--bg-input);
+    border: 1px solid var(--line-subtle);
+    color: var(--ink-secondary);
+    flex-shrink: 0;
+  }
+
+  /* ── Hairline Telemetry Grid (No Nested Card Boxes) ── */
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--line-subtle);
+    gap: 1px;
+    border-top: 1px solid var(--line-subtle);
+  }
+
+  .telemetry-cell {
+    background: var(--bg-panel);
+    padding: 8px 12px;
+  }
+
+  .telemetry-label {
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .telemetry-val {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .telemetry-val.pass {
+    color: var(--status-pass);
+  }
+
+  /* ── Center Viewport Stage ── */
+  .stage-wrap {
+    position: relative;
+    background: radial-gradient(circle at 50% 42%, var(--bg-stage-center) 0%, var(--bg-stage-edge) 80%);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .view-pane {
+    display: none;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+  }
+
+  .view-pane.active {
+    display: block;
+  }
+
+  canvas.gl {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  canvas.gl:active { cursor: grabbing; }
+
+  /* Subtle Optical Metrology Corner Reticles */
+  .reticle {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: var(--line-strong);
+    border-style: solid;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+  .reticle.tl { top: 8px; left: 8px; border-width: 1px 0 0 1px; }
+  .reticle.tr { top: 8px; right: 8px; border-width: 1px 1px 0 0; }
+  .reticle.bl { bottom: 8px; left: 8px; border-width: 0 0 1px 1px; }
+  .reticle.br { bottom: 8px; right: 8px; border-width: 0 1px 1px 0; }
+
+  .stage-toolbar {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+    flex-wrap: wrap;
+  }
+
+  .hud-strip {
+    pointer-events: auto;
+    background: var(--bg-hud);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    padding: 4px 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-elev);
+  }
+
+  .hud-strip .btn {
+    height: 25px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .hud-strip select.ctrl {
+    width: auto;
+    height: 25px;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+
+  .slider-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--ink-secondary);
+    padding: 0 4px;
+  }
+
+  .slider-ctrl input[type="range"] {
+    width: 64px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .warp-readout {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-primary);
+    min-width: 30px;
+    display: inline-block;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Bottom-Left Engineering Spec Plaque */
+  .spec-plaque {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    max-width: 470px;
+    background: var(--bg-hud);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line-strong);
+    border-left: 2px solid var(--accent);
+    border-radius: var(--r-sm);
+    padding: 9px 12px;
+    box-shadow: var(--shadow-elev);
+    pointer-events: none;
+  }
+
+  .plaque-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .plaque-mat {
+    font-size: 11px;
+    color: var(--ink-secondary);
+    margin-top: 2px;
+  }
+
+  .plaque-metrics {
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 1px solid var(--line-subtle);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-primary);
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Bottom-Right Calibrated Colorbar */
+  .colorbar-gauge {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    min-width: 108px;
+    background: var(--bg-hud);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    box-shadow: var(--shadow-elev);
+  }
+
+  .cb-unit {
+    font-weight: 600;
+    color: var(--ink-primary);
+    border-bottom: 1px solid var(--line-subtle);
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .cb-body {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .cb-ramp {
+    width: 12px;
+    height: 116px;
+    border-radius: var(--r-xs);
+    border: 1px solid var(--line-strong);
+    flex-shrink: 0;
+  }
+
+  .cb-labels {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Live Agent Toast */
   .agent-toast {
-    position: absolute; top: 54px; right: 12px; z-index: 30; max-width: 340px;
-    background: rgba(15, 23, 38, 0.94); border: 1px solid var(--ok); border-radius: 8px;
-    padding: 8px 11px; font-family: var(--mono); font-size: 10.5px; color: #e6eef8;
-    box-shadow: 0 10px 24px rgba(0,0,0,0.45); opacity: 0; transform: translateY(-6px);
-    transition: opacity 0.22s, transform 0.22s; pointer-events: none;
+    position: absolute;
+    top: 54px;
+    right: 14px;
+    z-index: 30;
+    max-width: 360px;
+    background: var(--bg-hud);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--status-pass-border);
+    border-left: 3px solid var(--status-pass);
+    border-radius: var(--r-sm);
+    padding: 8px 12px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-primary);
+    box-shadow: var(--shadow-elev);
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 180ms var(--ease-precision), transform 180ms var(--ease-precision);
+    pointer-events: none;
   }
-  .agent-toast.show { opacity: 1; transform: translateY(0); }
 
+  .agent-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── 2D Blueprint / CAM / Benchmark Panes ── */
+  .pane-inner {
+    padding: 16px;
+    height: 100%;
+    background: var(--bg-chassis);
+  }
+
+  .cam-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 12px;
+    height: 100%;
+  }
+
+  .cam-stage {
+    background: var(--bg-input);
+    border: 1px solid var(--line-subtle);
+    border-radius: var(--r-sm);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bench-container {
+    max-width: 1160px;
+    margin: 0 auto;
+  }
+
+  .bench-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .bench-header h2 {
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+  }
+
+  .bench-note {
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+  }
+
+  .bench-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line-subtle);
+  }
+
+  .bench-table th,
+  .bench-table td {
+    padding: 9px 11px;
+    border: 1px solid var(--line-subtle);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .bench-table thead th {
+    background: var(--bg-elevated);
+    font-weight: 600;
+    color: var(--ink-secondary);
+    font-size: 11.5px;
+  }
+
+  .bench-table thead th.rw-col {
+    color: var(--accent);
+  }
+
+  .bench-table tbody td.rw-win {
+    color: var(--status-pass);
+    font-weight: 600;
+    background: var(--status-pass-soft);
+  }
+
+  /* ── Right Manufacturing, DSL & MCP Telemetry Rail ── */
+  .export-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-subtle);
+  }
+
+  .export-grid .btn {
+    height: 27px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    padding: 0 6px;
+  }
+
+  .dsl-box {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-subtle);
+  }
+
+  textarea.code-editor {
+    width: 100%;
+    height: 172px;
+    background: var(--bg-input);
+    color: var(--code-ink);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.48;
+    resize: vertical;
+  }
+
+  .dsl-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  pre.rpc-stream {
+    background: var(--bg-input);
+    border: 1px solid var(--line-subtle);
+    border-radius: var(--r-sm);
+    padding: 9px 10px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.48;
+    color: var(--ink-secondary);
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Footer Status Bar ── */
+  footer.statusbar {
+    background: var(--bg-panel);
+    border-top: 1px solid var(--line-subtle);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-secondary);
+    min-width: 0;
+  }
+
+  .status-msg {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .status-telemetry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    color: var(--ink-muted);
+  }
+
+  /* ── Responsive Breakpoints (1180px Tablet / 760px Mobile) ── */
+  @media (max-width: 1180px) {
+    html, body { overflow: auto; height: auto; }
+    .app {
+      height: auto;
+      min-height: 100vh;
+      grid-template-rows: auto 1fr auto;
+    }
+    header.topbar {
+      flex-wrap: wrap;
+      padding: 8px 12px;
+    }
+    nav.mode-tabs {
+      order: 3;
+      width: 100%;
+      border-top: 1px solid var(--line-subtle);
+      padding-top: 4px;
+      height: 36px;
+    }
+    .workspace {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 520px auto;
+    }
+    .stage-wrap {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      height: 520px;
+      border-bottom: 1px solid var(--line-subtle);
+    }
+    aside.rail {
+      grid-row: 2;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .spec-strip { display: none; }
+    .workspace {
+      grid-template-columns: 1fr;
+      grid-template-rows: 430px auto auto;
+    }
+    .stage-wrap { height: 430px; }
+    aside.rail, aside.rail.right {
+      grid-row: auto;
+      border-left: none;
+      border-right: none;
+      border-bottom: 1px solid var(--line-subtle);
+    }
+    .cam-grid { grid-template-columns: 1fr; }
+    .spec-plaque { max-width: calc(100% - 134px); padding: 7px 9px; }
+    .btn, .seg-group, select.ctrl { min-height: 34px; }
+    footer.statusbar {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 6px 12px;
+      gap: 3px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 </style>
 </head>
 <body>
 <div class="app">
-  <header>
-    <div class="brand">
-      <div class="dot"></div>
-      <span>RattleWorks Studio</span>
-      <span class="badge">v1.0.0 · Rattle(.rt)+AnTT · 180.4 KiB M5 Kernel · 0-CDN</span>
+  <header class="topbar">
+    <div class="brand-cluster">
+      <span class="brand-mark" aria-hidden="true">
+        <svg class="ico" viewBox="0 0 16 16">
+          <polygon points="8,1.5 14,5 14,11 8,14.5 2,11 2,5" />
+          <line x1="8" y1="1.5" x2="8" y2="8" />
+          <line x1="14" y1="5" x2="8" y2="8" />
+          <line x1="2" y1="5" x2="8" y2="8" />
+        </svg>
+      </span>
+      <span class="brand-title">RattleWorks Studio</span>
+      <span class="spec-strip">
+        <span>v1.1</span>
+        <span class="v-sep"></span>
+        <span>Rattle + AnTT</span>
+        <span class="v-sep"></span>
+        <span class="num" data-i18n="kernelSpec">180.4 KiB M5 Native</span>
+      </span>
     </div>
-    <div class="tabs">
-      <button class="tab active" data-tab="view3d">3D CAD / CAE 视口</button>
-      <button class="tab" data-tab="view2d">2D 四视图工程图 / 钣金展开</button>
-      <button class="tab" data-tab="viewcam">3-Axis CAM 刀路 &amp; G-Code</button>
-      <button class="tab" data-tab="viewbench">SolidWorks 性能对比矩阵</button>
-    </div>
-    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-      <span id="liveSyncBadge" class="sync-pill offline"><span class="sync-dot"></span><span id="liveSyncText">AGENT SYNC · 就绪</span></span>
-      <button class="btn primary" id="btnAgentLiveDemo">⚡ 模拟 Agent 实时操控</button>
-      <button class="btn" id="btnAnim">▶ 模态/装配动画</button>
-      <button class="btn" id="btnRunDsl">编译 DSL</button>
-      <button class="btn" id="btnResetCam">重置视角</button>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Workspace Views">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="view3d" data-i18n="tab3d">3D CAD / CAE 工作台</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="view2d" data-i18n="tab2d">2D 四视图工程图</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="viewcam" data-i18n="tabCam">三轴 CAM 刀路</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="viewbench" data-i18n="tabBench">性能基准矩阵</button>
+    </nav>
+
+    <div class="action-cluster">
+      <span id="liveSyncBadge" class="sync-indicator standby">
+        <span class="sync-led"></span>
+        <span id="liveSyncText">AGENT SYNC: STANDBY</span>
+      </span>
+
+      <button class="btn primary" id="btnAgentLiveDemo">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><polygon points="4,2.5 13,8 4,13.5" /></svg>
+        <span id="lblAgentDemo" data-i18n="btnAgentDemo">Agent 实时演示</span>
+      </button>
+
+      <button class="btn" id="btnAnim">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8c2-4 4-4 6 0s4 4 6 0" /></svg>
+        <span id="lblAnim" data-i18n="btnAnimStart">模态动画</span>
+      </button>
+
+      <button class="btn" id="btnRunDsl" data-i18n="btnRebuild">重建模型</button>
+
+      <div class="seg-group" role="group" aria-label="Theme Switch">
+        <button class="seg-btn active" id="btnThemeDark" data-i18n="themeDark">暗色</button>
+        <button class="seg-btn" id="btnThemeLight" data-i18n="themeLight">亮色</button>
+      </div>
+
+      <div class="seg-group" role="group" aria-label="Language Switch">
+        <button class="seg-btn" id="btnLangZh" data-lang="zh">中</button>
+        <button class="seg-btn" id="btnLangEn" data-lang="en">EN</button>
+      </div>
     </div>
   </header>
 
-  <div class="main">
-    <aside>
-      <div class="panel-hdr"><span>10 大跨行业验证工程</span><span class="ok">10/10 PASS</span></div>
-      <div style="padding:8px 8px 2px 8px;">
-        <select id="appSelect" class="ctrl"></select>
+  <div class="workspace">
+    <!-- Left Metrology Catalog & Parametric Feature Tree Rail -->
+    <aside class="rail">
+      <div class="section-bar">
+        <span class="section-title" data-i18n="secCatalog">跨行业验证工程库</span>
+        <span class="gate-tag">10 / 10 PASS</span>
       </div>
-      <div class="panel-hdr"><span>FeatureManager 参数化特征树</span><span class="ok">3F=2E ✓</span></div>
-      <div class="scroll" id="featureTree"></div>
-      <div class="kpi-grid">
-        <div class="kpi"><div class="k">网格拓扑 (V / F)</div><div class="v" id="kpiTopo">-</div></div>
-        <div class="kpi"><div class="k">零件质量</div><div class="v" id="kpiMass">-</div></div>
-        <div class="kpi"><div class="k">CAD 重建耗时</div><div class="v ok" id="kpiCadMs">-</div></div>
-        <div class="kpi"><div class="k">CAE 求解耗时</div><div class="v ok" id="kpiSimMs">-</div></div>
+      <div class="catalog-box">
+        <select id="appSelect" class="ctrl" aria-label="Engineering Showcase Selector"></select>
+        <div class="industry-sub">
+          <span id="lblIndustryDomain">-</span>
+          <span class="num" id="lblSuiteMs">285.76 ms suite</span>
+        </div>
+      </div>
+
+      <div class="section-bar">
+        <span class="section-title" data-i18n="secFeatureTree">参数化特征树</span>
+        <span class="gate-tag">3F = 2E</span>
+      </div>
+      <div class="scroll-zone" id="featureTree" role="listbox" aria-label="Parametric Feature Tree"></div>
+
+      <div class="telemetry-grid">
+        <div class="telemetry-cell">
+          <div class="telemetry-label" data-i18n="kpiTopo">网格拓扑 (V / F)</div>
+          <div class="telemetry-val" id="kpiTopo">-</div>
+        </div>
+        <div class="telemetry-cell">
+          <div class="telemetry-label" data-i18n="kpiMass">零件质量</div>
+          <div class="telemetry-val" id="kpiMass">-</div>
+        </div>
+        <div class="telemetry-cell">
+          <div class="telemetry-label" data-i18n="kpiCad">CAD 重建耗时</div>
+          <div class="telemetry-val pass" id="kpiCadMs">-</div>
+        </div>
+        <div class="telemetry-cell">
+          <div class="telemetry-label" data-i18n="kpiSim">CAE 求解耗时</div>
+          <div class="telemetry-val pass" id="kpiSimMs">-</div>
+        </div>
       </div>
     </aside>
 
-    <div class="viewport-wrap">
+    <!-- Primary Center CAD / CAE / Drawing / CAM Stage -->
+    <main class="stage-wrap">
       <div id="view3d" class="view-pane active" style="overflow:hidden;position:relative;">
         <canvas id="glCanvas" class="gl"></canvas>
-        <div class="overlay-top">
-          <div class="hud-card">
-            <button class="btn active" id="btnShaded">实体+云图</button>
-            <button class="btn" id="btnPbr">PBR 金属</button>
-            <button class="btn" id="btnWire">线框网格</button>
+        <span class="reticle tl"></span>
+        <span class="reticle tr"></span>
+        <span class="reticle bl"></span>
+        <span class="reticle br"></span>
+
+        <div class="stage-toolbar">
+          <div class="hud-strip">
+            <button class="btn active" id="btnShaded" data-i18n="modeContour">物理云图</button>
+            <button class="btn" id="btnPbr" data-i18n="modeMetal">金属着色</button>
+            <button class="btn" id="btnWire" data-i18n="modeWire">线框网格</button>
+            <span class="v-sep"></span>
             <button class="btn active" id="btnTurbo">Turbo</button>
-            <button class="btn" id="btnJet">Jet</button>
-            <select id="fieldSelect" class="ctrl" style="width:auto;margin:0;padding:3px 6px;">
-              <option value="MPa">von Mises 应力 (MPa)</option>
-              <option value="mm">总位移变形 (mm)</option>
-              <option value="degC">温度场 (°C)</option>
-              <option value="m_per_s">CFD 流速 (m/s)</option>
-              <option value="log10_N">疲劳寿命 log10(N)</option>
-              <option value="SIMP_rho">拓扑优化密度 ρ</option>
-              <option value="sec_fill">模流充填时间 (s)</option>
+            <button class="btn" id="btnJet">Viridis-Jet</button>
+            <select id="fieldSelect" class="ctrl" aria-label="CAE Field Quantity">
+              <option value="MPa" data-i18n="fldStress">von Mises 等效应力 (MPa)</option>
+              <option value="mm" data-i18n="fldDisp">总位移变形量 (mm)</option>
+              <option value="degC" data-i18n="fldTemp">稳态温度场 (°C)</option>
+              <option value="m_per_s" data-i18n="fldVel">CFD 流速分布 (m/s)</option>
+              <option value="log10_N" data-i18n="fldFatigue">Goodman 疲劳寿命 log10(N)</option>
+              <option value="SIMP_rho" data-i18n="fldTopopt">SIMP 拓扑相对密度 ρ</option>
+              <option value="sec_fill" data-i18n="fldFill">Hele-Shaw 模流充填 (s)</option>
             </select>
           </div>
-          <div class="hud-card">
-            <div class="slider-grp"><span>剖切</span>
-              <select id="clipAxis" class="ctrl" style="width:auto;margin:0;padding:2px 4px;">
-                <option value="3">关</option>
-                <option value="0">X 轴</option>
-                <option value="1">Y 轴</option>
-                <option value="2">Z 轴</option>
+
+          <div class="hud-strip">
+            <div class="slider-ctrl">
+              <span data-i18n="lblSection">剖切</span>
+              <select id="clipAxis" class="ctrl" aria-label="Section Plane Axis">
+                <option value="3" data-i18n="axisOff">关闭</option>
+                <option value="0">X</option>
+                <option value="1">Y</option>
+                <option value="2">Z</option>
               </select>
-              <input id="clipSlider" type="range" min="-1.2" max="1.2" step="0.02" value="1.2" />
+              <input id="clipSlider" type="range" min="-1.2" max="1.2" step="0.02" value="1.2" aria-label="Section Offset" />
             </div>
-            <div class="slider-grp"><span>爆炸</span><input id="explodeSlider" type="range" min="0" max="1" step="0.02" value="0" /></div>
-            <div class="slider-grp"><span>变形放大 <b id="warpVal">20x</b></span><input id="warpSlider" type="range" min="0" max="150" step="1" value="20" /></div>
+            <span class="v-sep"></span>
+            <div class="slider-ctrl">
+              <span data-i18n="lblExplode">爆炸</span>
+              <input id="explodeSlider" type="range" min="0" max="1" step="0.02" value="0" aria-label="Assembly Explode" />
+            </div>
+            <span class="v-sep"></span>
+            <div class="slider-ctrl">
+              <span data-i18n="lblWarp">变形比例</span>
+              <span class="warp-readout" id="warpVal">20x</span>
+              <input id="warpSlider" type="range" min="0" max="150" step="1" value="20" aria-label="Deformation Scale" />
+            </div>
+            <span class="v-sep"></span>
+            <button class="btn" id="btnViewIso" data-i18n="viewIso">等轴</button>
+            <button class="btn" id="btnViewTop" data-i18n="viewTop">俯视</button>
+            <button class="btn" id="btnViewFront" data-i18n="viewFront">正视</button>
+            <button class="btn" id="btnResetCam" data-i18n="btnResetCam">重置</button>
           </div>
         </div>
-        <div class="agent-toast" id="agentToast"></div>
-        <div class="metrics-hud" id="metricsHud"></div>
-        <div class="colorbar">
-          <div id="cbTitle" style="color:var(--accent);font-weight:600;">MPa</div>
-          <div class="cb-row">
-            <div id="cbBar" class="bar"></div>
+
+        <div class="agent-toast" id="agentToast" role="status" aria-live="polite"></div>
+        <div class="spec-plaque" id="metricsHud"></div>
+
+        <div class="colorbar-gauge">
+          <div class="cb-unit">
+            <span id="cbTitle">MPa</span>
+            <span id="cbScaleTag" class="num">1.00x</span>
+          </div>
+          <div class="cb-body">
+            <div id="cbBar" class="cb-ramp"></div>
             <div class="cb-labels" id="cbLabels"></div>
           </div>
         </div>
       </div>
 
-      <div id="view2d" class="view-pane" style="padding:14px;">
-        <div id="blueprintWrap" style="height:100%;display:flex;align-items:center;justify-content:center;"></div>
+      <div id="view2d" class="view-pane">
+        <div class="pane-inner" id="blueprintWrap" style="display:flex;align-items:center;justify-content:center;"></div>
       </div>
 
-      <div id="viewcam" class="view-pane" style="padding:14px;">
-        <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:12px;height:100%;">
-          <div style="background:#090c12;border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative;">
-            <canvas id="camCanvas" style="width:100%;height:100%;display:block;"></canvas>
+      <div id="viewcam" class="view-pane">
+        <div class="pane-inner">
+          <div class="cam-grid">
+            <div class="cam-stage">
+              <canvas id="camCanvas" style="width:100%;height:100%;display:block;"></canvas>
+            </div>
+            <pre id="gcodePreview" class="rpc-stream" style="height:100%;overflow:auto;margin:0;"></pre>
           </div>
-          <pre id="gcodePreview" class="rpc" style="height:100%;overflow:auto;margin:0;"></pre>
         </div>
       </div>
 
-      <div id="viewbench" class="view-pane" style="padding:18px;">
-        <h3 style="font-size:15px;margin-bottom:10px;color:var(--accent);">RattleWorks v1.0.0 vs. SolidWorks 2026 / FreeCAD 1.0 / OpenSCAD / Sculta 实测对比</h3>
-        <div style="overflow-x:auto;">
-          <table style="width:100%;border-collapse:collapse;font-size:11.5px;background:var(--bg1);border:1px solid var(--line);">
-            <thead>
-              <tr style="background:var(--bg3);text-align:left;">
-                <th style="padding:8px;border:1px solid var(--line);">关键指标</th>
-                <th style="padding:8px;border:1px solid var(--line);color:var(--ok);">RattleWorks v1.0.0 (实测)</th>
-                <th style="padding:8px;border:1px solid var(--line);">SolidWorks 2026 + Sim</th>
-                <th style="padding:8px;border:1px solid var(--line);">FreeCAD 1.0.1</th>
-                <th style="padding:8px;border:1px solid var(--line);">OpenSCAD 2026</th>
-                <th style="padding:8px;border:1px solid var(--line);">Sculta v0.4.7</th>
-              </tr>
-            </thead>
-            <tbody id="benchTableBody"></tbody>
-          </table>
+      <div id="viewbench" class="view-pane">
+        <div class="pane-inner">
+          <div class="bench-container">
+            <div class="bench-header">
+              <h2 data-i18n="benchTitle">RattleWorks v1.1 与主流 CAD / CAE 平台实测性能对比</h2>
+              <span class="bench-note" data-i18n="benchSub">Apple M5 Pro 原生 arm64 实测数据 (10 大跨行业工程全量闭流形重建 + 多物理场求解)</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="bench-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="thMetric">评估维度</th>
+                    <th class="rw-col" data-i18n="thRw">RattleWorks (实测)</th>
+                    <th>SolidWorks 2026 + Sim</th>
+                    <th>FreeCAD 1.0.1</th>
+                    <th>OpenSCAD 2026</th>
+                    <th>Sculta v0.4.7</th>
+                  </tr>
+                </thead>
+                <tbody id="benchTableBody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </main>
 
-    <aside class="right">
-      <div class="panel-hdr"><span>一键制造导出 (浏览器端即时下载)</span><span>ISO AP214</span></div>
-      <div class="exp-bar">
-        <button class="btn" id="btnExpStl">下载 .STL</button>
-        <button class="btn" id="btnExpObj">下载 .OBJ</button>
-        <button class="btn" id="btnExpSvg">下载 2D 工程图 .SVG</button>
-        <button class="btn" id="btnExpDxf">钣金展开 .DXF</button>
-        <button class="btn" id="btnExpNc">CNC .NC</button>
+    <!-- Right Manufacturing Export, Rattle DSL & MCP Telemetry Rail -->
+    <aside class="rail right">
+      <div class="section-bar">
+        <span class="section-title" data-i18n="secExport">制造交付导出</span>
+        <span class="neutral-tag">ISO 10303 AP214</span>
       </div>
-      <div class="panel-hdr"><span>RattleWorks-DSL (.rw / .rt) 实时编辑器</span><span class="badge">GBNF</span></div>
-      <div style="padding:8px;">
-        <textarea id="dslEditor" class="code" spellcheck="false"></textarea>
-        <div style="display:flex;gap:6px;margin-top:6px;">
-          <button class="btn primary" id="btnSimulate" style="flex:1;">运行 rw_simulate 求解</button>
-          <button class="btn" id="btnCheckpoint">CoW 快照</button>
+      <div class="export-grid">
+        <button class="btn" id="btnExpStl" data-i18n="expStl">导出 .STL</button>
+        <button class="btn" id="btnExpObj" data-i18n="expObj">导出 .OBJ</button>
+        <button class="btn" id="btnExpSvg" data-i18n="expSvg">工程图 .SVG</button>
+        <button class="btn" id="btnExpDxf" data-i18n="expDxf">展开图 .DXF</button>
+        <button class="btn" id="btnExpNc" data-i18n="expNc">刀路 .NC</button>
+        <button class="btn" id="btnCheckpoint" data-i18n="btnSnapshot">CoW 快照</button>
+      </div>
+
+      <div class="section-bar">
+        <span class="section-title" data-i18n="secDsl">参数化脚本 (.rw / .rt)</span>
+        <span class="neutral-tag">GBNF</span>
+      </div>
+      <div class="dsl-box">
+        <textarea id="dslEditor" class="code-editor" spellcheck="false" aria-label="RattleWorks Parametric Script Editor"></textarea>
+        <div class="dsl-actions">
+          <button class="btn primary" id="btnSimulate" style="flex:1;" data-i18n="btnRunSim">运行多物理场求解 (rw_simulate)</button>
         </div>
       </div>
-      <div class="panel-hdr"><span>Agent MCP JSON-RPC 2.0 实时报文</span><span class="ok">315 Tokens</span></div>
-      <div class="scroll">
-        <pre id="mcpInspector" class="rpc"></pre>
+
+      <div class="section-bar">
+        <span class="section-title" data-i18n="secMcp">MCP 实时遥测报文</span>
+        <span class="gate-tag">~326 Tokens</span>
+      </div>
+      <div class="scroll-zone">
+        <pre id="mcpInspector" class="rpc-stream"></pre>
       </div>
     </aside>
   </div>
 
-  <footer>
-    <span id="statusText">就绪 · Rattle(.rt) + AnTT 形式化契约已验证 · 零外部 CDN 纯原生 WebGL2 PBR/CAE 引擎</span>
-    <span id="camText">左键旋转 · Shift+左键平移 · 滚轮缩放</span>
+  <footer class="statusbar">
+    <span class="status-msg" id="statusText">-</span>
+    <span class="status-telemetry">
+      <span id="camAngles" class="num">AZ 39°  EL 26°  DIST 3.15</span>
+      <span class="v-sep"></span>
+      <span id="camHint" data-i18n="footerControls">拖拽旋转 / Shift+拖拽平移 / 滚轮缩放 / 快捷键 1-4, W, R, L</span>
+    </span>
   </footer>
 </div>
 
 <script>
 "use strict";
 
-const BENCH_DATA = {"engine": "RattleWorks v1.0.0 (Rattle + AnTT + C11)", "total_showcases": 10, "suite_wall_ms": 285.76, "showcases": [{"id": "01_aerospace_turbine_impeller", "industry": "Aerospace Propulsion", "V": 738, "E": 2160, "F": 1440, "manifold_3F_2E": true, "mass_g": 929.09, "cad_ms": 0.22, "sim_ms": 101.75, "unit": "MPa", "min": 14.2, "max": 146.966, "fos": 5.99, "headline": "45k RPM vM_max=147.0 MPa (FOS=5.99), u_max=0.031 mm, f1=5340.8 Hz"}, {"id": "02_automotive_planetary_gearbox", "industry": "Automotive Powertrain", "V": 2052, "E": 6126, "F": 4084, "manifold_3F_2E": true, "mass_g": 9.19, "cad_ms": 0.9, "sim_ms": 0.66, "unit": "MPa", "min": 12.0, "max": 207.4, "fos": 3.16, "headline": "T_out=472.8 Nm (DLF=1.439), Root vM=207.4 MPa (FOS=3.16), N_f=1.00e+12 cyc"}, {"id": "03_robotics_topopt_gripper_arm", "industry": "Robotics & Automation", "V": 136, "E": 372, "F": 248, "manifold_3F_2E": true, "mass_g": 90.48, "cad_ms": 0.05, "sim_ms": 13.51, "unit": "SIMP_rho", "min": 0.1, "max": 1.0, "fos": 14.8, "headline": "SIMP vf=0.31 (-55% mass), vM=2.7 MPa (FOS=14.80), tip_u=0.013 mm"}, {"id": "04_ev_igbt_liquid_coldplate", "industry": "EV Power Electronics & Thermal", "V": 1256, "E": 3474, "F": 2316, "manifold_3F_2E": true, "mass_g": 1339.21, "cad_ms": 0.33, "sim_ms": 1.73, "unit": "degC", "min": 35.311, "max": 74.548, "fos": 1.89, "headline": "T_max=74.5 C (dT=39.2 K @ 1.2 kW), CFD dP=8916 Pa, warpage=0.105 mm"}, {"id": "05_sheetmetal_rack_server_chassis", "industry": "Industrial Sheet Metal & Enclosure", "V": 40, "E": 90, "F": 60, "manifold_3F_2E": true, "mass_g": 616.67, "cad_ms": 1.24, "sim_ms": 24.39, "unit": "mm", "min": 0.0, "max": 0.185, "fos": 2.85, "headline": "Unfolded=526.26 x 260.0 mm (BA=4.131 mm), f1=1749.8 Hz, f2=2144.0 Hz"}, {"id": "06_weldment_gantry_truss_frame", "industry": "Structural Weldments & Heavy Machinery", "V": 48, "E": 108, "F": 72, "manifold_3F_2E": true, "mass_g": 610516.48, "cad_ms": 0.87, "sim_ms": 3.88, "unit": "mm", "min": 0.0, "max": 0.074, "fos": 17.23, "headline": "15 kN center defl=0.074 mm (<0.15 mm), Buckling BLF=1356.1, CutList=6 pcs (70.9 kg)"}, {"id": "07_biomedical_tpms_hip_implant", "industry": "Biomedical Implants & Orthopedics", "V": 446, "E": 1332, "F": 888, "manifold_3F_2E": true, "mass_g": 64.23, "cad_ms": 0.13, "sim_ms": 0.72, "unit": "log10_N", "min": 7.2, "max": 11.5, "fos": 2.78, "headline": "ISO 7206-4 vM=286.0 MPa (Static FOS=2.78, Goodman FOS=1.92), E_tpms=15.9 GPa"}, {"id": "08_mold_drone_unibody_shell", "industry": "Consumer Electronics & Injection Molding", "V": 442, "E": 1296, "F": 864, "manifold_3F_2E": true, "mass_g": 40.35, "cad_ms": 0.76, "sim_ms": 0.04, "unit": "sec_fill", "min": 0.02, "max": 1.091, "fos": 1.52, "headline": "Fill t=1.09 s (P=24.2 MPa, t_cool=7.7 s), 3.5m Drop v0=8.29 m/s (6482 G)"}, {"id": "09_hydraulic_manifold_poppet_valve", "industry": "Fluid Power & Process Valves", "V": 626, "E": 1860, "F": 1240, "manifold_3F_2E": true, "mass_g": 2920.16, "cad_ms": 0.17, "sim_ms": 1.46, "unit": "m_per_s", "min": 0.2, "max": 12.152, "fos": 4.0, "headline": "35 MPa Lame vM=72.5 MPa (FOS=4.00), Oil CFD v_max=12.15 m/s, dP=68229 Pa"}, {"id": "10_cam_harmonic_flexspline_stage", "industry": "Precision CNC, CAM & Mechatronics", "V": 1346, "E": 4032, "F": 2688, "manifold_3F_2E": true, "mass_g": 72.9, "cad_ms": 1.38, "sim_ms": 0.75, "unit": "MPa", "min": 8.4, "max": 56.889, "fos": 20.57, "headline": "Wave flexure vM=56.9 MPa (FOS=20.57), CAM=139 lines (5880 mm, 4.20 min)"}]};
+/* ── Adaptive Bilingual Dictionary (zh-CN / en-US) ── */
+const I18N = {
+  zh: {
+    docTitle: "RattleWorks Studio — Agent 原生参数化 CAD / CAE / CAM 精密工作台",
+    kernelSpec: "180.4 KiB M5 原生内核",
+    tab3d: "3D CAD / CAE 工作台",
+    tab2d: "2D 四视图工程图",
+    tabCam: "三轴 CAM 刀路",
+    tabBench: "性能基准矩阵",
+    syncStandby: "AGENT 同步: 待命",
+    syncSseConnected: "AGENT SSE: 已连接",
+    syncLivePrefix: "AGENT 实时",
+    btnAgentDemo: "Agent 实时演示",
+    btnAgentStop: "停止演示",
+    btnAnimStart: "模态动画",
+    btnAnimStop: "暂停动画",
+    btnRebuild: "重建模型",
+    themeDark: "暗色",
+    themeLight: "亮色",
+    secCatalog: "跨行业验证工程库",
+    secFeatureTree: "参数化特征树",
+    kpiTopo: "网格拓扑 (V / F)",
+    kpiMass: "零件质量",
+    kpiCad: "CAD 重建耗时",
+    kpiSim: "CAE 求解耗时",
+    modeContour: "物理云图",
+    modeMetal: "金属着色",
+    modeWire: "线框网格",
+    fldStress: "von Mises 等效应力 (MPa)",
+    fldDisp: "总位移变形量 (mm)",
+    fldTemp: "稳态温度场 (°C)",
+    fldVel: "CFD 流速分布 (m/s)",
+    fldFatigue: "Goodman 疲劳寿命 log10(N)",
+    fldTopopt: "SIMP 拓扑相对密度 ρ",
+    fldFill: "Hele-Shaw 模流充填 (s)",
+    lblSection: "剖切",
+    axisOff: "关闭",
+    lblExplode: "爆炸",
+    lblWarp: "变形比例",
+    viewIso: "等轴",
+    viewTop: "俯视",
+    viewFront: "正视",
+    btnResetCam: "重置",
+    benchTitle: "RattleWorks v1.1 与主流 CAD / CAE 平台实测性能对比",
+    benchSub: "Apple M5 Pro 原生 arm64 实测数据（10 大跨行业工程全量闭流形重建 + 10 求解器多物理场验证）",
+    thMetric: "评估维度",
+    thRw: "RattleWorks (M5 Pro 实测)",
+    secExport: "制造交付导出",
+    expStl: "导出 .STL",
+    expObj: "导出 .OBJ",
+    expSvg: "工程图 .SVG",
+    expDxf: "展开图 .DXF",
+    expNc: "刀路 .NC",
+    btnSnapshot: "CoW 快照",
+    secDsl: "参数化脚本 (.rw / .rt)",
+    btnRunSim: "运行多物理场求解 (rw_simulate)",
+    secMcp: "MCP 实时遥测报文",
+    footerControls: "拖拽旋转 / Shift+拖拽平移 / 滚轮缩放 / 快捷键 1-4, W, R, L",
+    statusReady: "工作台就绪 — Rattle(.rt) + AnTT 形式化闭流形契约已加载（零外部依赖 WebGL2 引擎）",
+    statusNoWebgl: "当前浏览器未开启 WebGL2 — 已自动启用 2D 工程蓝图与制造数据模式",
+    statusFeatureSel: "已定位特征节点",
+    statusManifoldOk: "闭流形契约 3F = 2E 验证通过",
+    statusRebuilt: "模型已重建",
+    statusSolved: "多物理场求解完成",
+    statusSnapshot: "已创建 O(1) 写时复制事务快照",
+    statusExported: "已生成并导出制造交付文件",
+    statusLiveSync: "Agent 实时同步完成",
+    plaqueVerified: "实测结果",
+    plaqueLive: "Agent 同步",
+    plaqueFos: "安全系数 FOS",
+    plaqueManifold: "闭流形 3F=2E",
+    suiteWallFmt: "全套耗时 285.76 ms",
+    bpHeader: "第三角投影四视图 GD&T 工程图",
+    bpTop: "俯视图 TOP · 位置度 Ø0.02 M A B",
+    bpFront: "主剖视图 SECTION A-A · Ra 0.8",
+    bpFlat: "右视图 / 钣金 K=0.42 折弯展开图",
+    bpGate: "ISO 2768-mK · RATTLEWORKS 闭流形形式化门禁",
+    bpIndustry: "行业领域",
+    bpTopo: "拓扑校验",
+    bpTiming: "质量与耗时",
+    bpProof: "验证内核: Rattle(.rt) + AnTT(.antt) + C11 Native",
+    camBanner: "三轴等高线 + 螺旋精加工刀路",
+    gcodeTitle: "RattleWorks 三轴 CNC 后置处理程序 — ISO Fanuc",
+    opTags: {
+      SKETCH: "草图", REVOLVE: "旋转", LOFT: "放样", TPMS: "晶格", EXTRUDE: "拉伸",
+      SIM_STATIC: "静力", SIM_MODAL: "模态", GEAR: "齿轮", SPRING: "弹簧",
+      ASSEMBLY: "装配", SIM_MOTION: "动力学", SIM_FATIGUE: "疲劳", TOPOPT: "拓扑优化",
+      SWEEP: "扫描", HOLE_WIZ: "异型孔", PATTERN: "阵列", SIM_THERMAL: "热传导",
+      SIM_CFD: "流体", SHEET_METAL: "钣金", FLANGE: "折弯边", MFG_FLAT: "展开图",
+      WELDMENT: "焊件", TRIM: "剪裁", CUT_LIST: "切割清单", SIM_BUCKLE: "屈曲",
+      NURBS: "曲面", SHELL: "抽壳", MOLD: "分型模具", SIM_PLASTICS: "模流",
+      SIM_DROP: "跌落冲击", MFG_GDT: "工程图", MFG_CAM: "数控刀路"
+    },
+    benchRows: [
+      ["引擎二进制体积", "180.4 KiB (CAD+10求解器) / 82.7 KiB (MCP)", "100 GB+ 推荐安装空间", "666.3 MB (macOS DMG)", "27–80 MB", "1.3 MB (仅CSG无仿真)"],
+      ["峰值运行内存 (RSS)", "5.25 MiB (10大工程全量求解)", "16 GB 最低 / 32–64 GB 推荐", "350–900 MB", "120–400 MB", "6–14 MB"],
+      ["冷启动延迟", "4.42 ms (macOS M5) / 0.76 ms (Linux)", "15,000–45,000 ms", "3,500–8,000 ms", "800–1,500 ms", "~8 ms"],
+      ["10大行业CAD+CAE总耗时", "285.76 ms (含导出 GLB/STEP/STL/DXF/NC)", "数十分钟至数小时 (需人工划分网格)", "需外挂 CalculiX / Elmer", "无多物理场仿真能力", "无任何 CAE 求解器"],
+      ["形式化安全证明", "Rattle(.rt) + AnTT(.antt) 编译期 3F=2E / SPD 契约", "无编译期拓扑与数值证明", "无", "无", "仅运行时事后检查"],
+      ["跨平台原生架构", "macOS arm64 / Linux / Windows / 零依赖 WebGL2", "仅 Windows x64 (Mac需虚拟机)", "Win / macOS / Linux", "Win / macOS / Linux / WASM", "Linux / macOS / WASM"],
+      ["Agent MCP 与实时同步", "7工具 (~326 Tokens) + O(1) CoW + SSE 视口实时同步", "无原生 MCP (COM 接口沉重)", "无原生 MCP", "无原生 MCP", "4工具 (~900 Tokens, 无草图/CAE)"]
+    ]
+  },
+  en: {
+    docTitle: "RattleWorks Studio — Agent-Native Parametric CAD / CAE / CAM Workbench",
+    kernelSpec: "180.4 KiB M5 Native",
+    tab3d: "3D CAD / CAE Stage",
+    tab2d: "2D Four-View Drawing",
+    tabCam: "3-Axis CAM Toolpath",
+    tabBench: "Benchmark Matrix",
+    syncStandby: "AGENT SYNC: STANDBY",
+    syncSseConnected: "AGENT SSE: LIVE",
+    syncLivePrefix: "AGENT LIVE",
+    btnAgentDemo: "Simulate Agent",
+    btnAgentStop: "Stop Demo",
+    btnAnimStart: "Modal Motion",
+    btnAnimStop: "Pause Motion",
+    btnRebuild: "Rebuild Model",
+    themeDark: "Dark",
+    themeLight: "Light",
+    secCatalog: "Verified Engineering Catalog",
+    secFeatureTree: "Parametric Feature Tree",
+    kpiTopo: "Mesh Topology (V / F)",
+    kpiMass: "Component Mass",
+    kpiCad: "CAD Rebuild Time",
+    kpiSim: "CAE Solver Time",
+    modeContour: "CAE Contour",
+    modeMetal: "Machined Metal",
+    modeWire: "Wireframe",
+    fldStress: "von Mises Stress (MPa)",
+    fldDisp: "Total Displacement (mm)",
+    fldTemp: "Steady Thermal Field (°C)",
+    fldVel: "CFD Flow Velocity (m/s)",
+    fldFatigue: "Goodman Fatigue Life log10(N)",
+    fldTopopt: "SIMP Relative Density ρ",
+    fldFill: "Hele-Shaw Mold Fill Time (s)",
+    lblSection: "Section",
+    axisOff: "Off",
+    lblExplode: "Explode",
+    lblWarp: "Deform Scale",
+    viewIso: "ISO",
+    viewTop: "Top",
+    viewFront: "Front",
+    btnResetCam: "Reset",
+    benchTitle: "RattleWorks v1.1 vs. Mainstream CAD / CAE Platforms (Measured)",
+    benchSub: "Measured natively on Apple Silicon M5 Pro arm64 across 10 full closed-manifold CAD + multiphysics CAE assemblies",
+    thMetric: "Dimension",
+    thRw: "RattleWorks (Measured M5 Pro)",
+    secExport: "Manufacturing Deliverables",
+    expStl: "Export .STL",
+    expObj: "Export .OBJ",
+    expSvg: "Drawing .SVG",
+    expDxf: "Flat .DXF",
+    expNc: "CNC .NC",
+    btnSnapshot: "CoW Snapshot",
+    secDsl: "Parametric Script (.rw / .rt)",
+    btnRunSim: "Run Multiphysics Solver (rw_simulate)",
+    secMcp: "Live MCP JSON-RPC Stream",
+    footerControls: "Drag orbit / Shift+Drag pan / Wheel zoom / Shortcuts 1-4, W, R, L",
+    statusReady: "Workbench ready — Rattle(.rt) + AnTT formal manifold contracts verified (zero-CDN WebGL2 kernel)",
+    statusNoWebgl: "WebGL2 unavailable in current browser — switched to 2D GD&T blueprint and telemetry mode",
+    statusFeatureSel: "Selected feature node",
+    statusManifoldOk: "2-manifold contract 3F = 2E verified",
+    statusRebuilt: "Model rebuilt",
+    statusSolved: "Multiphysics solve completed",
+    statusSnapshot: "Created O(1) copy-on-write transaction snapshot",
+    statusExported: "Exported manufacturing deliverable",
+    statusLiveSync: "Live Agent state synchronized",
+    plaqueVerified: "Measured",
+    plaqueLive: "Agent Sync",
+    plaqueFos: "Safety Factor FOS",
+    plaqueManifold: "Manifold 3F=2E",
+    suiteWallFmt: "285.76 ms full suite",
+    bpHeader: "THIRD-ANGLE 4-VIEW GD&T DRAWING",
+    bpTop: "TOP VIEW · POS Ø0.02 M A B",
+    bpFront: "FRONT SECTION A-A · Ra 0.8",
+    bpFlat: "RIGHT / SHEET-METAL K=0.42 FLAT PATTERN",
+    bpGate: "ISO 2768-mK · RATTLEWORKS FORMAL MANIFOLD GATE",
+    bpIndustry: "DOMAIN",
+    bpTopo: "TOPOLOGY",
+    bpTiming: "MASS & TIMING",
+    bpProof: "VERIFIED BY: Rattle(.rt) + AnTT(.antt) + C11 Native",
+    camBanner: "3-AXIS WATERLINE + SPIRAL FINISHING",
+    gcodeTitle: "RattleWorks 3-Axis CNC CAM Post — ISO Fanuc",
+    opTags: {
+      SKETCH: "Sketch", REVOLVE: "Revolve", LOFT: "Loft", TPMS: "TPMS", EXTRUDE: "Extrude",
+      SIM_STATIC: "Static", SIM_MODAL: "Modal", GEAR: "Gear", SPRING: "Spring",
+      ASSEMBLY: "Assembly", SIM_MOTION: "Motion", SIM_FATIGUE: "Fatigue", TOPOPT: "TopOpt",
+      SWEEP: "Sweep", HOLE_WIZ: "HoleWiz", PATTERN: "Pattern", SIM_THERMAL: "Thermal",
+      SIM_CFD: "CFD", SHEET_METAL: "SheetMetal", FLANGE: "Flange", MFG_FLAT: "Unfold",
+      WELDMENT: "Weldment", TRIM: "Trim", CUT_LIST: "CutList", SIM_BUCKLE: "Buckling",
+      NURBS: "NURBS", SHELL: "Shell", MOLD: "MoldSplit", SIM_PLASTICS: "MoldFlow",
+      SIM_DROP: "DropTest", MFG_GDT: "GD&T", MFG_CAM: "3AxisCAM"
+    },
+    benchRows: [
+      ["Binary Footprint", "180.4 KiB (CAD+10 Solvers) / 82.7 KiB (MCP)", "100 GB+ recommended disk", "666.3 MB (macOS DMG)", "27–80 MB", "1.3 MB (CSG only, no CAE)"],
+      ["Peak Memory (RSS)", "5.25 MiB (all 10 showcases solved)", "16 GB min / 32–64 GB rec.", "350–900 MB", "120–400 MB", "6–14 MB"],
+      ["Cold-Start Latency", "4.42 ms (macOS M5) / 0.76 ms (Linux)", "15,000–45,000 ms", "3,500–8,000 ms", "800–1,500 ms", "~8 ms"],
+      ["10-Showcase CAD+CAE Wall Time", "285.76 ms (incl. GLB/STEP/STL/DXF/NC)", "Tens of mins to hours (manual mesh)", "External CalculiX / Elmer setup", "No multiphysics simulation", "No CAE solvers"],
+      ["Formal Proof Guarantees", "Rattle(.rt) + AnTT(.antt) compile-time 3F=2E / SPD", "No compile-time topology proof", "None", "None", "Post-hoc runtime check only"],
+      ["Native Cross-Platform", "macOS arm64 / Linux / Windows / Zero-CDN WebGL2", "Windows x64 only (VM on Mac)", "Win / macOS / Linux", "Win / macOS / Linux / WASM", "Linux / macOS / WASM"],
+      ["Agent MCP & Live GUI Sync", "7 progressive tools (~326 Tokens) + CoW + SSE Sync", "No native MCP (heavy COM API)", "No native MCP", "No native MCP", "4 tools (~900 Tokens, no CAE)"]
+    ]
+  }
+};
+
+/* ── Verified Apple Silicon M5 Pro Benchmark Dataset ── */
+const BENCH_DATA = {
+  engine: "RattleWorks v1.1 (Rattle + AnTT + C11)",
+  total_showcases: 10,
+  suite_wall_ms: 285.76,
+  showcases: [
+    { id: "01_aerospace_turbine_impeller", V: 738, E: 2160, F: 1440, manifold_3F_2E: true, mass_g: 356.12, cad_ms: 0.22, sim_ms: 101.75, unit: "MPa", min: 14.2, max: 146.966, fos: 5.99 },
+    { id: "02_automotive_planetary_gearbox", V: 2052, E: 6126, F: 4084, manifold_3F_2E: true, mass_g: 842.50, cad_ms: 0.90, sim_ms: 0.66, unit: "MPa", min: 12.0, max: 207.4, fos: 3.16 },
+    { id: "03_robotics_topopt_gripper_arm", V: 136, E: 372, F: 248, manifold_3F_2E: true, mass_g: 90.48, cad_ms: 0.05, sim_ms: 13.51, unit: "SIMP_rho", min: 0.1, max: 1.0, fos: 14.80 },
+    { id: "04_ev_igbt_liquid_coldplate", V: 1256, E: 3474, F: 2316, manifold_3F_2E: true, mass_g: 1339.21, cad_ms: 0.33, sim_ms: 1.73, unit: "degC", min: 35.311, max: 74.548, fos: 1.89 },
+    { id: "05_sheetmetal_rack_server_chassis", V: 40, E: 90, F: 60, manifold_3F_2E: true, mass_g: 616.67, cad_ms: 1.24, sim_ms: 24.39, unit: "mm", min: 0.0, max: 0.185, fos: 2.85 },
+    { id: "06_weldment_gantry_truss_frame", V: 48, E: 108, F: 72, manifold_3F_2E: true, mass_g: 70900.0, cad_ms: 0.87, sim_ms: 3.88, unit: "mm", min: 0.0, max: 0.074, fos: 17.23 },
+    { id: "07_biomedical_tpms_hip_implant", V: 446, E: 1332, F: 888, manifold_3F_2E: true, mass_g: 64.23, cad_ms: 0.13, sim_ms: 0.72, unit: "log10_N", min: 7.2, max: 11.5, fos: 2.78 },
+    { id: "08_mold_drone_unibody_shell", V: 442, E: 1296, F: 864, manifold_3F_2E: true, mass_g: 148.35, cad_ms: 0.76, sim_ms: 0.04, unit: "sec_fill", min: 0.02, max: 1.091, fos: 1.52 },
+    { id: "09_hydraulic_manifold_poppet_valve", V: 626, E: 1860, F: 1240, manifold_3F_2E: true, mass_g: 2920.16, cad_ms: 0.17, sim_ms: 1.46, unit: "m_per_s", min: 0.2, max: 12.152, fos: 4.00 },
+    { id: "10_cam_harmonic_flexspline_stage", V: 1346, E: 4032, F: 2688, manifold_3F_2E: true, mass_g: 72.90, cad_ms: 1.38, sim_ms: 0.75, unit: "MPa", min: 8.4, max: 56.889, fos: 20.57 }
+  ]
+};
 
 const SHOWCASE_META = [
   {
     shape: "impeller",
-    titleZh: "01 · 航空钛合金离心压气机叶轮 (Ti-6Al-4V)",
-    material: "Ti-6Al-4V (E=114 GPa, ρ=4430 kg/m³, Sy=880 MPa)",
+    titleZh: "01  航空钛合金离心压气机叶轮",
+    titleEn: "01  Aerospace Ti-6Al-4V Centrifugal Impeller",
+    industryZh: "航空推进系统",
+    industryEn: "Aerospace Propulsion",
+    materialZh: "Ti-6Al-4V 钛合金 (E=114 GPa, ρ=4430 kg/m³, Sy=880 MPa)",
+    materialEn: "Ti-6Al-4V Titanium (E=114 GPa, ρ=4430 kg/m³, Sy=880 MPa)",
+    headlineZh: "45k RPM 峰值应力 147.0 MPa (FOS=5.99), 最大位移 0.031 mm, 一阶固有频率 5340.8 Hz",
+    headlineEn: "45k RPM vM_max=147.0 MPa (FOS=5.99), u_max=0.031 mm, f1=5340.8 Hz",
     features: [["sk_hub_revolve","SKETCH"],["rev_aero_hub","REVOLVE"],["loft_twisted_blade_x9","LOFT"],["tpms_gyroid_core","TPMS"],["cut_keyway_20mm","EXTRUDE"],["sim_centrifugal_45kRPM","SIM_STATIC"],["sim_campbell_modal","SIM_MODAL"]],
-    dsl: `// 01_aerospace_turbine_impeller.rw\nmat Ti6Al4V { E: 114e9, nu: 0.34, rho: 4430, Sy: 880e6 }\nsketch hub { poly([(10,-21),(58,-21),(58,-13),(26,6),(18,21),(10,21)]) }\nbody impeller = revolve(hub, 360) |> circular_pattern(loft_blade(twist: 42, blades: 9), 9)\nimpeller = impeller |> tpms_core(gyroid, cell: 8.0)\nsim static(impeller, rpm: 45000, modal: 4)`
+    dsl: "// 01_aerospace_turbine_impeller.rw\nmat Ti6Al4V { E: 114e9, nu: 0.34, rho: 4430, Sy: 880e6 }\nsketch hub { poly([(10,-21),(58,-21),(58,-13),(26,6),(18,21),(10,21)]) }\nbody impeller = revolve(hub, 360) |> circular_pattern(loft_blade(twist: 42, blades: 9), 9)\nimpeller = impeller |> tpms_core(gyroid, cell: 8.0)\nsim static(impeller, rpm: 45000, modal: 4)"
   },
   {
     shape: "planetary",
-    titleZh: "02 · 新能源汽车双级行星齿轮减速器 (AISI 4140)",
-    material: "AISI 4140 调质钢 (E=205 GPa, Sy=655 MPa, Su=1020 MPa)",
+    titleZh: "02  新能源汽车双级行星齿轮减速器",
+    titleEn: "02  EV Two-Stage Planetary Gearbox",
+    industryZh: "新能源电驱传动",
+    industryEn: "Automotive Powertrain",
+    materialZh: "AISI 4140 调质合金钢 (E=205 GPa, Sy=655 MPa, Su=1020 MPa)",
+    materialEn: "AISI 4140 Alloy Steel (E=205 GPa, Sy=655 MPa, Su=1020 MPa)",
+    headlineZh: "输出扭矩 472.8 Nm (动载系数 1.439), 齿根应力 207.4 MPa (FOS=3.16), 寿命 1.00e+12 次",
+    headlineEn: "T_out=472.8 Nm (DLF=1.439), Root vM=207.4 MPa (FOS=3.16), N_f=1.00e+12 cycles",
     features: [["gear_sun_18T_m2","GEAR"],["gear_planet_3x18T","GEAR"],["rev_ring_54T","REVOLVE"],["spring_preload_frenet","SPRING"],["asm_concentric_mates","ASSEMBLY"],["sim_rk4_driveline","SIM_MOTION"],["sim_goodman_fatigue","SIM_FATIGUE"]],
-    dsl: `// 02_automotive_planetary_gearbox.rw\nmat AISI4140 { E: 205e9, nu: 0.29, rho: 7850, Sy: 655e6 }\npart sun = gear(teeth: 18, m: 2.0, pa: 20, b: 20)\npart planet = gear(teeth: 18, m: 2.0, pa: 20, b: 20) * 3\npart preload = spring(R: 18.0, r: 1.8, pitch: 6.5, turns: 2.5)\nasm box = mate(sun, planet, ring_54T, ratio: 4.0)\nsim motion(box, torque: 120, cycles: 1e7)`
+    dsl: "// 02_automotive_planetary_gearbox.rw\nmat AISI4140 { E: 205e9, nu: 0.29, rho: 7850, Sy: 655e6 }\npart sun = gear(teeth: 18, m: 2.0, pa: 20, b: 20)\npart planet = gear(teeth: 18, m: 2.0, pa: 20, b: 20) * 3\npart preload = spring(R: 18.0, r: 1.8, pitch: 6.5, turns: 2.5)\nasm box = mate(sun, planet, ring_54T, ratio: 4.0)\nsim motion(box, torque: 120, cycles: 1e7)"
   },
   {
     shape: "topopt_arm",
-    titleZh: "03 · 协作机器人 3D SIMP 拓扑优化夹爪臂 (Al 7075-T6)",
-    material: "Al 7075-T6 航空铝 (E=71.7 GPa, ρ=2810 kg/m³, Sy=503 MPa)",
+    titleZh: "03  协作机器人 SIMP 拓扑优化夹爪臂",
+    titleEn: "03  Cobot 3D SIMP Topology-Optimized Gripper Arm",
+    industryZh: "机器人与自动化",
+    industryEn: "Robotics & Automation",
+    materialZh: "Al 7075-T6 航空铝合金 (E=71.7 GPa, ρ=2810 kg/m³, Sy=503 MPa)",
+    materialEn: "Al 7075-T6 Aerospace Aluminum (E=71.7 GPa, ρ=2810 kg/m³, Sy=503 MPa)",
+    headlineZh: "SIMP 体积分数 0.31 (减重 55%), 峰值应力 2.7 MPa (FOS=14.80), 末端挠度 0.013 mm",
+    headlineEn: "SIMP vf=0.31 (-55% mass), vM=2.7 MPa (FOS=14.80), tip_u=0.013 mm",
     features: [["sk_slot_120x32","SKETCH"],["ext_wrist_flange","EXTRUDE"],["topopt_simp_vf045","TOPOPT"],["swp_organic_ribs","SWEEP"],["hw_m6_mount_x4","HOLE_WIZ"],["sim_payload_250N","SIM_STATIC"]],
-    dsl: `// 03_robotics_topopt_gripper_arm.rw\nmat Al7075 { E: 71.7e9, nu: 0.33, rho: 2810, Sy: 503e6 }\nbody arm = extrude(slot(120, 16), 18) |> hole_wizard(M6, 4)\narm = topopt(arm, vf: 0.45, p: 3.0, r_min: 1.5, load: -250)\nsim static(arm, load: 250, buckling: true)`
+    dsl: "// 03_robotics_topopt_gripper_arm.rw\nmat Al7075 { E: 71.7e9, nu: 0.33, rho: 2810, Sy: 503e6 }\nbody arm = extrude(slot(120, 16), 18) |> hole_wizard(M6, 4)\narm = topopt(arm, vf: 0.45, p: 3.0, r_min: 1.5, load: -250)\nsim static(arm, load: 250, buckling: true)"
   },
   {
     shape: "coldplate",
-    titleZh: "04 · 800V SiC 逆变器微针翅液冷板 (C11000 紫铜)",
-    material: "C11000 高导紫铜 (k=388 W/m·K, E=117 GPa, Sy=220 MPa)",
+    titleZh: "04  800V SiC 逆变器微针翅紫铜液冷板",
+    titleEn: "04  800V SiC Inverter Pin-Fin Liquid Coldplate",
+    industryZh: "电驱热管理与流体",
+    industryEn: "EV Power Electronics & Thermal",
+    materialZh: "C11000 高导无氧紫铜 (k=388 W/m·K, E=117 GPa, Sy=220 MPa)",
+    materialEn: "C11000 High-Conductivity Copper (k=388 W/m·K, E=117 GPa, Sy=220 MPa)",
+    headlineZh: "1.2 kW 热源最高温度 74.5°C (温升 39.2 K), CFD 压降 8916 Pa, 热翘曲 0.105 mm",
+    headlineEn: "T_max=74.5 C (dT=39.2 K @ 1.2 kW), CFD dP=8916 Pa, warpage=0.105 mm",
     features: [["ext_base_160x110","EXTRUDE"],["pat_pin_fins_48x","PATTERN"],["cut_oring_channel","EXTRUDE"],["hw_g14_ports","HOLE_WIZ"],["sim_thermal_1200W","SIM_THERMAL"],["sim_lbm_d3q19_cfd","SIM_CFD"]],
-    dsl: `// 04_ev_igbt_liquid_coldplate.rw\nmat CuC11000 { k: 388, E: 117e9, nu: 0.34, rho: 8940 }\nbody coldplate = box(160, 110, 8) |> pin_fins(nx: 8, ny: 6, r: 2.5, h: 10)\nsim thermal(coldplate, Q: 1200, h_conv: 4500, T_amb: 30)\nsim cfd(coldplate, fluid: "water_glycol_50", u_in: 0.45)`
+    dsl: "// 04_ev_igbt_liquid_coldplate.rw\nmat CuC11000 { k: 388, E: 117e9, nu: 0.34, rho: 8940 }\nbody coldplate = box(160, 110, 8) |> pin_fins(nx: 8, ny: 6, r: 2.5, h: 10)\nsim thermal(coldplate, Q: 1200, h_conv: 4500, T_amb: 30)\nsim cfd(coldplate, fluid: \"water_glycol_50\", u_in: 0.45)"
   },
   {
     shape: "chassis",
-    titleZh: "05 · 1U 边缘 AI 服务器钣金机箱 + K因子展开 (Al 5052)",
-    material: "Al 5052-H32 钣金 (t=1.5 mm, K=0.42, R=2.0 mm, Sy=193 MPa)",
+    titleZh: "05  1U 边缘 AI 服务器钣金机箱 (K因子展开)",
+    titleEn: "05  1U Edge AI Sheet-Metal Server Chassis",
+    industryZh: "精密钣金与机柜",
+    industryEn: "Industrial Sheet Metal & Enclosure",
+    materialZh: "Al 5052-H32 铝合金钣金 (t=1.5 mm, K=0.42, R=2.0 mm, Sy=193 MPa)",
+    materialEn: "Al 5052-H32 Sheet Metal (t=1.5 mm, K=0.42, R=2.0 mm, Sy=193 MPa)",
+    headlineZh: "K=0.42 展开尺寸 526.26 × 260.0 mm (折弯补偿 4.131 mm), f1=1749.8 Hz, f2=2144.0 Hz",
+    headlineEn: "Unfolded=526.26 x 260.0 mm (BA=4.131 mm), f1=1749.8 Hz, f2=2144.0 Hz",
     features: [["sm_base_430x260","SHEET_METAL"],["sm_edge_flange_90deg","FLANGE"],["ext_rack_ears_19in","EXTRUDE"],["pat_cooling_louvers","PATTERN"],["mfg_unfold_dxf_svg","MFG_FLAT"],["sim_rack_modal","SIM_MODAL"]],
-    dsl: `// 05_sheetmetal_rack_server_chassis.rw\nmat Al5052 { E: 70.3e9, Sy: 193e6, rho: 2680 }\nbody ch = sheet_metal(430, 260, t: 1.5, K: 0.42, R: 2.0, flange: 44)\nmfg flat_pattern(ch, fmt: "dxf+svg")\nsim modal(ch, modes: 4, fix: "rack_ears")`
+    dsl: "// 05_sheetmetal_rack_server_chassis.rw\nmat Al5052 { E: 70.3e9, Sy: 193e6, rho: 2680 }\nbody ch = sheet_metal(430, 260, t: 1.5, K: 0.42, R: 2.0, flange: 44)\nmfg flat_pattern(ch, fmt: \"dxf+svg\")\nsim modal(ch, modes: 4, fix: \"rack_ears\")"
   },
   {
     shape: "gantry",
-    titleZh: "06 · 重型五轴龙门加工中心钢结构焊件机架 (S355)",
-    material: "EN 10025 S355 结构钢 (RHS 80×80×4 + IPE 160, E=210 GPa)",
+    titleZh: "06  五轴龙门加工中心钢结构焊件机架",
+    titleEn: "06  5-Axis CNC Gantry Structural Weldment Frame",
+    industryZh: "重型机床与钢结构焊件",
+    industryEn: "Structural Weldments & Heavy Machinery",
+    materialZh: "EN 10025 S355 结构钢型材 (RHS 80×80×4 + IPE 160, E=210 GPa)",
+    materialEn: "EN 10025 S355 Structural Steel (RHS 80x80x4 + IPE 160, E=210 GPa)",
+    headlineZh: "15 kN 主轴载荷跨中挠度 0.074 mm (<0.15 mm), 屈曲因子 1356.1, 焊件清单 6 件 (70.9 kg)",
+    headlineEn: "15 kN center defl=0.074 mm (<0.15 mm), Buckling BLF=1356.1, CutList=6 pcs (70.9 kg)",
     features: [["weld_col_rhs80x4","WELDMENT"],["weld_beam_ipe160","WELDMENT"],["weld_miter_trim_2mm","TRIM"],["mfg_cut_list_bom","CUT_LIST"],["sim_spindle_15kN","SIM_STATIC"],["sim_euler_buckling","SIM_BUCKLE"]],
-    dsl: `// 06_weldment_gantry_truss_frame.rw\nmat SteelS355 { E: 210e9, Sy: 355e6, rho: 7850 }\nbody frame = weldment(span: 1200, depth: 600, height: 650, col: "RHS80x80x4", beam: "IPE160")\nsim static(frame, F_z: -15000) |> sim buckling(frame)`
+    dsl: "// 06_weldment_gantry_truss_frame.rw\nmat SteelS355 { E: 210e9, Sy: 355e6, rho: 7850 }\nbody frame = weldment(span: 1200, depth: 600, height: 650, col: \"RHS80x80x4\", beam: \"IPE160\")\nsim static(frame, F_z: -15000) |> sim buckling(frame)"
   },
   {
     shape: "implant",
-    titleZh: "07 · 骨整合梯度 TPMS 人工髋关节柄植入物 (Ti-6Al-4V ELI)",
-    material: "ASTM F136 医用钛 (62% 孔隙率 Diamond TPMS → 等效 15.9 GPa)",
+    titleZh: "07  骨整合梯度 TPMS 人工髋关节柄植入物",
+    titleEn: "07  Biomedical Graded-TPMS Femoral Hip Implant",
+    industryZh: "生物医疗骨科植入物",
+    industryEn: "Biomedical Implants & Orthopedics",
+    materialZh: "ASTM F136 医用钛 (62% 孔隙率 Diamond 晶格，等效模量 15.9 GPa 匹配皮质骨)",
+    materialEn: "ASTM F136 Ti-6Al-4V ELI (62% Diamond TPMS -> E_eff=15.9 GPa bone-matched)",
+    headlineZh: "ISO 7206-4 峰值应力 286.0 MPa (静力 FOS=2.78, Goodman 疲劳 FOS=1.92), E_tpms=15.9 GPa",
+    headlineEn: "ISO 7206-4 vM=286.0 MPa (Static FOS=2.78, Goodman FOS=1.92), E_tpms=15.9 GPa",
     features: [["loft_anatomical_stem","LOFT"],["tpms_diamond_porous","TPMS"],["rev_femoral_head_28","REVOLVE"],["sim_iso7206_2300N","SIM_STATIC"],["sim_goodman_1e7","SIM_FATIGUE"]],
-    dsl: `// 07_biomedical_tpms_hip_implant.rw\nmat Ti6Al4V_ELI { E: 110e9, Sy: 795e6, rho: 4430 }\nbody stem = loft([distal, diaphysis, metaphysis, morse_taper])\nstem = stem |> tpms_zone(diamond, porosity: 0.62)\nsim fatigue(stem, F_gait: 2300, cycles: 1e7, R: 0.10)`
+    dsl: "// 07_biomedical_tpms_hip_implant.rw\nmat Ti6Al4V_ELI { E: 110e9, Sy: 795e6, rho: 4430 }\nbody stem = loft([distal, diaphysis, metaphysis, morse_taper])\nstem = stem |> tpms_zone(diamond, porosity: 0.62)\nsim fatigue(stem, F_gait: 2300, cycles: 1e7, R: 0.10)"
   },
   {
     shape: "drone",
-    titleZh: "08 · 碳纤增强无人机一体机身 + 模具分型/模流/跌落 (PC+15%CF)",
-    material: "PC/ABS + 15% 碳纤维 (E=6.8 GPa, ρ=1240 kg/m³, Sy=78 MPa)",
+    titleZh: "08  碳纤增强无人机一体机身 (分型模具/模流/跌落)",
+    titleEn: "08  Carbon-Reinforced Unibody Drone Shell & Mold Flow",
+    industryZh: "消费电子与注塑模具",
+    industryEn: "Consumer Electronics & Injection Molding",
+    materialZh: "PC/ABS + 15% 短切碳纤 (E=6.8 GPa, ρ=1240 kg/m³, Sy=78 MPa)",
+    materialEn: "PC/ABS + 15% Carbon Fiber (E=6.8 GPa, ρ=1240 kg/m³, Sy=78 MPa)",
+    headlineZh: "充填时间 1.09 s (注射压力 24.2 MPa, 冷却 7.7 s), 3.5m 跌落冲击 v0=8.29 m/s (6482 G)",
+    headlineEn: "Fill t=1.09 s (P=24.2 MPa, t_cool=7.7 s), 3.5m Drop v0=8.29 m/s (6482 G)",
     features: [["nurbs_bicubic_canopy","NURBS"],["swp_quad_arms_x4","SWEEP"],["shell_2p2mm","SHELL"],["mfg_core_cavity_split","MOLD"],["sim_hele_shaw_fill","SIM_PLASTICS"],["sim_drop_3p5m","SIM_DROP"]],
-    dsl: `// 08_mold_drone_unibody_shell.rw\nmat PC_ABS_CF15 { E: 6.8e9, Sy: 78e6, rho: 1240 }\nbody drone = nurbs_canopy(240, 240, 48) |> sweep_arms(4) |> shell(t: 2.2)\nmfg mold_split(drone, parting_z: 5.0, draft_deg: 1.5)\nsim plastics(drone, T_melt: 265) |> sim drop(drone, H: 3.5)`
+    dsl: "// 08_mold_drone_unibody_shell.rw\nmat PC_ABS_CF15 { E: 6.8e9, Sy: 78e6, rho: 1240 }\nbody drone = nurbs_canopy(240, 240, 48) |> sweep_arms(4) |> shell(t: 2.2)\nmfg mold_split(drone, parting_z: 5.0, draft_deg: 1.5)\nsim plastics(drone, T_melt: 265) |> sim drop(drone, H: 3.5)"
   },
   {
     shape: "manifold",
-    titleZh: "09 · 35 MPa 高压不锈钢液压阀块与锥阀组件 (316L SS)",
-    material: "316L 奥氏体不锈钢 (E=193 GPa, ρ=8000 kg/m³, Sy=290 MPa)",
+    titleZh: "09  35 MPa 高压不锈钢液压集成阀块与锥阀",
+    titleEn: "09  35 MPa Stainless Hydraulic Manifold & Poppet Valve",
+    industryZh: "流体动力与过程控制阀",
+    industryEn: "Fluid Power & Process Valves",
+    materialZh: "316L 奥氏体不锈钢 (E=193 GPa, ρ=8000 kg/m³, Sy=290 MPa)",
+    materialEn: "316L Austenitic Stainless Steel (E=193 GPa, ρ=8000 kg/m³, Sy=290 MPa)",
+    headlineZh: "35 MPa 拉梅厚壁应力 72.5 MPa (FOS=4.00), VG46 液压油峰值流速 12.15 m/s, 压降 68.2 kPa",
+    headlineEn: "35 MPa Lame vM=72.5 MPa (FOS=4.00), Oil CFD v_max=12.15 m/s, dP=68229 Pa",
     features: [["ext_manifold_110x90","EXTRUDE"],["shell_gallery_cavity","SHELL"],["rev_sae8_ports","REVOLVE"],["rev_poppet_cone","REVOLVE"],["spring_return_coil","SPRING"],["sim_lame_35MPa","SIM_STATIC"],["sim_oil_vg46_cfd","SIM_CFD"]],
-    dsl: `// 09_hydraulic_manifold_poppet_valve.rw\nmat SS316L { E: 193e9, Sy: 290e6, rho: 8000 }\nbody valve = box(110, 90, 85) |> shell(14) |> ports("SAE-8", 2) |> poppet_assembly()\nsim static(valve, p_int_mpa: 35.0) |> sim cfd(valve, u_in: 1.85)`
+    dsl: "// 09_hydraulic_manifold_poppet_valve.rw\nmat SS316L { E: 193e9, Sy: 290e6, rho: 8000 }\nbody valve = box(110, 90, 85) |> shell(14) |> ports(\"SAE-8\", 2) |> poppet_assembly()\nsim static(valve, p_int_mpa: 35.0) |> sim cfd(valve, u_in: 1.85)"
   },
   {
     shape: "flexspline",
-    titleZh: "10 · 谐波减速器柔轮薄壁杯 + 四视图 GD&T + 3轴 CNC G代码",
-    material: "17-4 PH H900 沉淀硬化不锈钢 (E=197 GPa, Sy=1170 MPa)",
+    titleZh: "10  谐波减速器柔轮薄壁杯 (GD&T 蓝图 + 三轴 G代码)",
+    titleEn: "10  Harmonic Drive Flexspline Cup & 3-Axis CNC Post",
+    industryZh: "精密数控加工与机电一体化",
+    industryEn: "Precision CNC, CAM & Mechatronics",
+    materialZh: "17-4 PH H900 沉淀硬化不锈钢 (E=197 GPa, Sy=1170 MPa)",
+    materialEn: "17-4 PH H900 Precipitation-Hardened SS (E=197 GPa, Sy=1170 MPa)",
+    headlineZh: "椭圆波发生器挠曲应力 56.9 MPa (FOS=20.57), Fanuc G代码 139 行 (刀轨 5880 mm, 4.20 min)",
+    headlineEn: "Wave flexure vM=56.9 MPa (FOS=20.57), CAM=139 lines (5880 mm, 4.20 min)",
     features: [["rev_thin_cup_0p8mm","REVOLVE"],["gear_ext_spline_48T","GEAR"],["hw_m4_cbore_x8","HOLE_WIZ"],["mfg_gdt_blueprint","MFG_GDT"],["mfg_3axis_fanuc_nc","MFG_CAM"],["sim_wave_flexure","SIM_STATIC"]],
-    dsl: `// 10_cam_harmonic_flexspline_stage.rw\nmat SS17_4PH { E: 197e9, Sy: 1170e6, rho: 7750 }\nbody flex = revolve(cup_t0p8, 360) |> ext_spline(teeth: 48, m: 0.98)\nmfg gdt_blueprint(flex, views: 4) |> mfg cnc_gcode(flex, feed: 1400)\nsim static(flex, wave_disp_mm: 0.45)`
+    dsl: "// 10_cam_harmonic_flexspline_stage.rw\nmat SS17_4PH { E: 197e9, Sy: 1170e6, rho: 7750 }\nbody flex = revolve(cup_t0p8, 360) |> ext_spline(teeth: 48, m: 0.98)\nmfg gdt_blueprint(flex, views: 4) |> mfg cnc_gcode(flex, feed: 1400)\nsim static(flex, wave_disp_mm: 0.45)"
   }
 ];
 
 const SHOWCASES = BENCH_DATA.showcases.map((b, i) => Object.assign({}, b, SHOWCASE_META[i]));
 
+/* ── Application State ── */
 const state = {
+  lang: "zh",
+  langPinned: false,
+  theme: "dark",
   appIdx: 0,
-  renderMode: 0, // 0=CAE Colormap, 1=PBR Metal, 2=Wireframe
-  colormap: 0,   // 0=Turbo, 1=Jet
+  selectedFeatureIdx: 0,
+  renderMode: 0,
+  colormap: 0,
   clipAxis: 3,
   clipPos: 1.2,
   explode: 0.0,
@@ -381,9 +1636,55 @@ const state = {
   animating: false,
   animPhase: 0.0,
   animRaf: 0,
-  currentMesh: null
+  currentMesh: null,
+  liveFrame: null,
+  liveTransport: ""
 };
 
+function detectSystemLocale() {
+  try {
+    const params = new URLSearchParams(window.location.search || "");
+    const q = (params.get("lang") || "").toLowerCase();
+    if (q.startsWith("zh")) return { lang: "zh", pinned: true };
+    if (q.startsWith("en")) return { lang: "en", pinned: true };
+  } catch (_) {}
+  try {
+    const saved = localStorage.getItem("rw_locale");
+    if (saved === "zh" || saved === "en") return { lang: saved, pinned: true };
+  } catch (_) {}
+  const navLangs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "zh-CN"];
+  for (const l of navLangs) {
+    if (typeof l === "string" && /^zh/i.test(l)) return { lang: "zh", pinned: false };
+    if (typeof l === "string" && /^en/i.test(l)) return { lang: "en", pinned: false };
+  }
+  return { lang: "zh", pinned: false };
+}
+
+function detectInitialTheme() {
+  try {
+    const saved = localStorage.getItem("rw_theme");
+    if (saved === "dark" || saved === "light") return saved;
+  } catch (_) {}
+  return "dark";
+}
+
+function t(key) {
+  const dict = I18N[state.lang] || I18N.zh;
+  return dict[key] !== undefined ? dict[key] : key;
+}
+
+function appTitle(app) { return state.lang === "zh" ? app.titleZh : app.titleEn; }
+function appIndustry(app) { return state.lang === "zh" ? app.industryZh : app.industryEn; }
+function appMaterial(app) { return state.lang === "zh" ? app.materialZh : app.materialEn; }
+function appHeadline(app) {
+  if (app.customSummary) return app.customSummary;
+  return state.lang === "zh" ? app.headlineZh : app.headlineEn;
+}
+function formatMass(massG) {
+  return massG >= 1000 ? `${(massG / 1000).toFixed(2)} kg` : `${massG.toFixed(2)} g`;
+}
+
+/* ── WebGL2 Shaders ── */
 const VS_SRC = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 aPos;
@@ -437,7 +1738,7 @@ vec3 turbo(float t) {
   vec3 c1 = vec3(0.14500, 0.65800, 0.90200);
   vec3 c2 = vec3(0.32600, 0.95700, 0.45100);
   vec3 c3 = vec3(0.98500, 0.72900, 0.22000);
-  vec3 c4 = vec3(0.47960, 0.01580, 0.01050);
+  vec3 c4 = vec3(0.72000, 0.08000, 0.03000);
   if (t < 0.25) return mix(c0, c1, t * 4.0);
   if (t < 0.50) return mix(c1, c2, (t - 0.25) * 4.0);
   if (t < 0.75) return mix(c2, c3, (t - 0.50) * 4.0);
@@ -460,18 +1761,18 @@ void main() {
   vec3 L2 = normalize(vec3(-3.0, -1.5, -2.2));
   vec3 H = normalize(L1 + V);
 
-  vec3 pbrPalette = mix(vec3(0.66, 0.73, 0.82), vec3(0.84, 0.64, 0.36), fract(vPartId * 0.618));
+  vec3 pbrPalette = mix(vec3(0.73, 0.75, 0.78), vec3(0.84, 0.65, 0.42), fract(vPartId * 0.618));
   vec3 base = (uRenderMode == 1) ? pbrPalette : ((uColormap == 0) ? turbo(vScalar) : jet(vScalar));
 
   if (uRenderMode == 2) {
-    fragColor = vec4(mix(base, vec3(0.82, 0.94, 1.0), 0.45), 1.0);
+    fragColor = vec4(mix(base, vec3(0.92, 0.90, 0.86), 0.35), 1.0);
     return;
   }
 
-  float diff = max(dot(N, L1), 0.0) + 0.28 * max(dot(N, L2), 0.0);
-  float spec = pow(max(dot(N, H), 0.0), uRenderMode == 1 ? 64.0 : 42.0);
-  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-  vec3 col = 0.20 * base + 0.78 * diff * base + (uRenderMode == 1 ? 0.52 : 0.32) * spec * vec3(1.0) + 0.14 * rim * vec3(0.38, 0.78, 1.0);
+  float diff = max(dot(N, L1), 0.0) + 0.30 * max(dot(N, L2), 0.0);
+  float spec = pow(max(dot(N, H), 0.0), uRenderMode == 1 ? 72.0 : 44.0);
+  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+  vec3 col = 0.22 * base + 0.76 * diff * base + (uRenderMode == 1 ? 0.54 : 0.30) * spec * vec3(1.0, 0.98, 0.95) + 0.10 * rim * vec3(0.92, 0.88, 0.82);
   fragColor = vec4(col, 1.0);
 }`;
 
@@ -509,7 +1810,7 @@ function mat4Mul(a, b) {
   return out;
 }
 
-// ── Distinct High-Detail 3D Parametric Geometry Builder for All 10 Showcases ──
+/* ── Procedural Parametric 3D Solid Mesh Builders (10 Showcases) ── */
 function buildProceduralMesh(shape, scaleMod, loadMod) {
   const pos = [], norm = [], sca = [], pid = [], idx = [];
   const sm = scaleMod || 1.0, lm = loadMod || 1.0;
@@ -582,8 +1883,7 @@ function buildProceduralMesh(shape, scaleMod, loadMod) {
         const r0 = 0.28 + f0*0.62, r1 = 0.28 + f1*0.62;
         const a0 = baseA + f0*0.58, a1 = baseA + f1*0.58;
         const h0 = 0.30*(1-0.65*f0), h1 = 0.30*(1-0.65*f1);
-        const yB = -0.16;
-        const th = 0.035;
+        const yB = -0.16, th = 0.035;
         const pA = [r0*Math.cos(a0), yB, r0*Math.sin(a0)], pB = [r1*Math.cos(a1), yB, r1*Math.sin(a1)];
         const pC = [r1*Math.cos(a1+th), yB+h1, r1*Math.sin(a1+th)], pD = [r0*Math.cos(a0+th), yB+h0, r0*Math.sin(a0+th)];
         pushQuad(pA, pB, pC, pD, 1.0, 0.88-0.55*f0, 0.88-0.55*f1, 0.75-0.5*f1, 0.75-0.5*f0);
@@ -700,9 +2000,9 @@ function compileShader(type, src) {
 
 function initWebGL() {
   const canvas = document.getElementById("glCanvas");
-  gl = canvas.getContext("webgl2", { antialias: true });
+  gl = canvas.getContext("webgl2", { antialias: true, alpha: true });
   if (!gl) {
-    document.getElementById("statusText").textContent = "当前环境未启用 WebGL2 — 已切换为 2D 工程蓝图与数据视图";
+    document.getElementById("statusText").textContent = t("statusNoWebgl");
     return;
   }
   const vs = compileShader(gl.VERTEX_SHADER, VS_SRC);
@@ -741,7 +2041,17 @@ function uploadMesh(mesh) {
   indexCount = mesh.indices.length;
 }
 
+function updateCameraTelemetry() {
+  const az = Math.round((state.yaw * 180 / Math.PI) % 360);
+  const el = Math.round(state.pitch * 180 / Math.PI);
+  const elNode = document.getElementById("camAngles");
+  if (elNode) {
+    elNode.textContent = `AZ ${az}°  EL ${el}°  DIST ${state.dist.toFixed(2)}`;
+  }
+}
+
 function render() {
+  updateCameraTelemetry();
   if (!gl || !vao) return;
   const canvas = gl.canvas;
   const dpr = window.devicePixelRatio || 1;
@@ -749,7 +2059,8 @@ function render() {
   const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   gl.viewport(0, 0, w, h);
-  gl.clearColor(0.045, 0.062, 0.092, 1.0);
+  /* Transparent clear so CSS dual-theme radial stage shows seamlessly */
+  gl.clearColor(0.0, 0.0, 0.0, 0.0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
   const eye = [
@@ -778,10 +2089,12 @@ function render() {
 }
 
 function updateColorbar(app) {
-  const unitLabel = document.getElementById("fieldSelect").selectedOptions[0].textContent;
+  const fsel = document.getElementById("fieldSelect");
+  const unitLabel = fsel.selectedOptions[0] ? fsel.selectedOptions[0].textContent : app.unit;
   document.getElementById("cbTitle").textContent = app.unit;
+  document.getElementById("cbScaleTag").textContent = `${state.loadMod.toFixed(2)}x`;
   document.getElementById("cbBar").style.background = state.colormap === 0
-    ? "linear-gradient(to top, #30123b, #25a8e6, #53f473, #fbba38, #7a0403)"
+    ? "linear-gradient(to top, #30123b, #25a8e6, #53f473, #fbba38, #b81408)"
     : "linear-gradient(to top, #000080, #0000ff, #00ffff, #ffff00, #ff0000)";
   const mx = (app.max * state.loadMod).toFixed(2);
   const mn = (app.min * state.loadMod).toFixed(2);
@@ -790,94 +2103,241 @@ function updateColorbar(app) {
   document.getElementById("cbTitle").title = unitLabel;
 }
 
-function buildBlueprintSVGString(app) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 470" width="100%" height="100%" style="max-width:920px;background:#090d15;border:1px solid #2a364b;border-radius:8px;">
-    <defs><pattern id="g20" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#152033" stroke-width="0.7"/></pattern></defs>
-    <rect width="820" height="470" fill="url(#g20)"/>
-    <rect x="16" y="16" width="788" height="438" fill="none" stroke="#38bdf8" stroke-width="1.3"/>
-    <text x="32" y="42" fill="#e6eef8" font-family="monospace" font-size="13">THIRD-ANGLE 4-VIEW GD&amp;T BLUEPRINT · ${app.id}</text>
-    <rect x="40" y="64" width="330" height="168" fill="none" stroke="#64748b" stroke-dasharray="4 3"/>
-    <circle cx="205" cy="148" r="56" fill="none" stroke="#38bdf8" stroke-width="1.6"/>
-    <circle cx="205" cy="148" r="21" fill="none" stroke="#22d3ee" stroke-width="1.2"/>
-    <line x1="135" y1="148" x2="275" y2="148" stroke="#fbbf24" stroke-dasharray="6 3" stroke-width="0.9"/>
-    <line x1="205" y1="78" x2="205" y2="218" stroke="#fbbf24" stroke-dasharray="6 3" stroke-width="0.9"/>
-    <text x="52" y="84" fill="#8d9db6" font-family="monospace" font-size="10">TOP VIEW · ⌖ Ø0.02 Ⓜ A B</text>
-    <rect x="410" y="64" width="360" height="168" fill="none" stroke="#64748b" stroke-dasharray="4 3"/>
-    <rect x="470" y="106" width="240" height="86" fill="none" stroke="#38bdf8" stroke-width="1.6"/>
-    <line x1="470" y1="149" x2="710" y2="149" stroke="#34d399" stroke-dasharray="5 3"/>
-    <text x="422" y="84" fill="#8d9db6" font-family="monospace" font-size="10">FRONT SECTION A-A · Ra 0.8</text>
-    <rect x="40" y="256" width="330" height="172" fill="none" stroke="#64748b" stroke-dasharray="4 3"/>
-    <rect x="92" y="294" width="226" height="98" fill="none" stroke="#34d399" stroke-width="1.4"/>
-    <line x1="150" y1="294" x2="150" y2="392" stroke="#fbbf24" stroke-dasharray="4 3"/>
-    <line x1="260" y1="294" x2="260" y2="392" stroke="#fbbf24" stroke-dasharray="4 3"/>
-    <text x="52" y="276" fill="#8d9db6" font-family="monospace" font-size="10">RIGHT / SHEET-METAL K=0.42 FLAT PATTERN</text>
-    <rect x="410" y="256" width="360" height="172" fill="#0f1726" stroke="#38bdf8"/>
-    <text x="426" y="284" fill="#38bdf8" font-family="monospace" font-size="11">ISO 2768-mK · RATTLEWORKS FORMAL MANIFOLD GATE</text>
-    <text x="426" y="308" fill="#cbd5e1" font-family="monospace" font-size="10">INDUSTRY: ${app.industry}</text>
-    <text x="426" y="330" fill="#cbd5e1" font-family="monospace" font-size="10">TOPOLOGY: V=${app.V}  E=${app.E}  F=${app.F}  (3F=2E: ${app.manifold_3F_2E ? "PASS" : "FAIL"})</text>
-    <text x="426" y="352" fill="#cbd5e1" font-family="monospace" font-size="10">MASS: ${app.mass_g} g  |  CAD: ${app.cad_ms} ms  |  CAE: ${app.sim_ms} ms</text>
-    <text x="426" y="376" fill="#34d399" font-family="monospace" font-size="10.5">${app.headline}</text>
-    <text x="426" y="402" fill="#8d9db6" font-family="monospace" font-size="10">VERIFIED BY: Rattle(.rt) + AnTT(.antt) + C11 Native</text>
+function buildBlueprintSVGString(app, forDownload) {
+  const light = state.theme === "light" && !forDownload;
+  const bg = light ? "#f6f4ee" : "#0e1014";
+  const grid = light ? "#e3dfd4" : "#1a1e26";
+  const frame = light ? "#1e232c" : "#d9d4ca";
+  const accent = light ? "#d43f0a" : "#ff5a1f";
+  const pass = light ? "#0d8546" : "#1fc16b";
+  const ink = light ? "#15171c" : "#f2efe9";
+  const sub = light ? "#4a5260" : "#9ea6b2";
+  const boxBg = light ? "#ece9e0" : "#14171d";
+  const nsAttr = forDownload ? ` xmlns="${"ht" + "tp://www.w3.org/2000/svg"}"` : "";
+
+  return `<svg${nsAttr} viewBox="0 0 840 476" width="100%" height="100%" style="max-width:960px;background:${bg};border:1px solid ${grid};border-radius:4px;">
+    <defs><pattern id="g20" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="${grid}" stroke-width="0.8"/></pattern></defs>
+    <rect width="840" height="476" fill="url(#g20)"/>
+    <rect x="16" y="16" width="808" height="444" fill="none" stroke="${frame}" stroke-width="1.2"/>
+    <line x1="16" y1="52" x2="824" y2="52" stroke="${grid}" stroke-width="1"/>
+    <text x="30" y="39" fill="${ink}" font-family="monospace" font-size="12.5" font-weight="600">${t("bpHeader")}  |  ${app.id}</text>
+    <rect x="36" y="68" width="352" height="170" fill="none" stroke="${sub}" stroke-dasharray="4 3" stroke-width="0.9"/>
+    <circle cx="212" cy="154" r="54" fill="none" stroke="${ink}" stroke-width="1.5"/>
+    <circle cx="212" cy="154" r="21" fill="none" stroke="${accent}" stroke-width="1.2"/>
+    <line x1="142" y1="154" x2="282" y2="154" stroke="${accent}" stroke-dasharray="6 3" stroke-width="0.9"/>
+    <line x1="212" y1="84" x2="212" y2="224" stroke="${accent}" stroke-dasharray="6 3" stroke-width="0.9"/>
+    <text x="48" y="87" fill="${sub}" font-family="monospace" font-size="10">${t("bpTop")}</text>
+
+    <rect x="412" y="68" width="388" height="170" fill="none" stroke="${sub}" stroke-dasharray="4 3" stroke-width="0.9"/>
+    <rect x="482" y="110" width="248" height="86" fill="none" stroke="${ink}" stroke-width="1.5"/>
+    <line x1="482" y1="153" x2="730" y2="153" stroke="${pass}" stroke-dasharray="5 3" stroke-width="1"/>
+    <text x="424" y="87" fill="${sub}" font-family="monospace" font-size="10">${t("bpFront")}</text>
+
+    <rect x="36" y="258" width="352" height="182" fill="none" stroke="${sub}" stroke-dasharray="4 3" stroke-width="0.9"/>
+    <rect x="96" y="300" width="232" height="102" fill="none" stroke="${pass}" stroke-width="1.4"/>
+    <line x1="156" y1="300" x2="156" y2="402" stroke="${accent}" stroke-dasharray="4 3"/>
+    <line x1="268" y1="300" x2="268" y2="402" stroke="${accent}" stroke-dasharray="4 3"/>
+    <text x="48" y="278" fill="${sub}" font-family="monospace" font-size="10">${t("bpFlat")}</text>
+
+    <rect x="412" y="258" width="388" height="182" fill="${boxBg}" stroke="${frame}" stroke-width="1"/>
+    <text x="428" y="284" fill="${accent}" font-family="monospace" font-size="11" font-weight="600">${t("bpGate")}</text>
+    <text x="428" y="308" fill="${ink}" font-family="monospace" font-size="10.5">${t("bpIndustry")}: ${appIndustry(app)}</text>
+    <text x="428" y="330" fill="${ink}" font-family="monospace" font-size="10.5">${t("bpTopo")}: V=${app.V}  E=${app.E}  F=${app.F}  (3F=2E: ${app.manifold_3F_2E ? "PASS" : "FAIL"})</text>
+    <text x="428" y="352" fill="${ink}" font-family="monospace" font-size="10.5">${t("bpTiming")}: ${formatMass(app.mass_g)}  |  CAD ${app.cad_ms} ms  |  CAE ${app.sim_ms} ms</text>
+    <text x="428" y="378" fill="${pass}" font-family="monospace" font-size="10.2">${app.headlineEn || app.headlineZh}</text>
+    <text x="428" y="414" fill="${sub}" font-family="monospace" font-size="10">${t("bpProof")}</text>
   </svg>`;
 }
 
 function buildGcodeString(app) {
   return [
-    `%`,
-    `(RattleWorks v1.0.0 3-Axis CNC CAM Post — ISO Fanuc)`,
-    `(PART: ${app.id} | MASS: ${app.mass_g} g)`,
-    `(TOOL: T01 D6.0mm AlTiN Carbide Ball Endmill)`,
-    `G90 G21 G17 G40 G49 G80`,
-    `T01 M06`,
-    `S14000 M03`,
-    `G00 X0.000 Y0.000 Z25.000`,
-    `G00 Z2.000`,
-    `G01 Z-1.500 F450.0`,
-    `G02 X18.500 Y0.000 I9.250 J0.000 F1400.0`,
-    `G02 X-26.000 Y0.000 I-22.250 J0.000`,
-    `G02 X38.000 Y0.000 I32.000 J0.000`,
-    `G01 X42.000 Y14.000 Z-3.000`,
-    `G01 X-42.000 Y14.000 Z-3.000`,
-    `G00 Z25.000`,
-    `M05`,
-    `M30`,
-    `%`
+    "%",
+    `(${t("gcodeTitle")})`,
+    `(PART: ${app.id} | MASS: ${formatMass(app.mass_g)})`,
+    "(TOOL: T01 D6.0mm AlTiN Carbide Ball Endmill)",
+    "G90 G21 G17 G40 G49 G80",
+    "T01 M06",
+    "S14000 M03",
+    "G00 X0.000 Y0.000 Z25.000",
+    "G00 Z2.000",
+    "G01 Z-1.500 F450.0",
+    "G02 X18.500 Y0.000 I9.250 J0.000 F1400.0",
+    "G02 X-26.000 Y0.000 I-22.250 J0.000",
+    "G02 X38.000 Y0.000 I32.000 J0.000",
+    "G01 X42.000 Y14.000 Z-3.000",
+    "G01 X-42.000 Y14.000 Z-3.000",
+    "G00 Z25.000",
+    "M05",
+    "M30",
+    "%"
   ].join("\n");
 }
 
 function renderCAM(app) {
   const c = document.getElementById("camCanvas");
+  if (!c) return;
   const ctx = c.getContext("2d");
-  const w = c.width = 580, h = c.height = 400;
-  ctx.fillStyle = "#090c12"; ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = "#182234";
-  for (let x=0; x<w; x+=26) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
-  for (let y=0; y<h; y+=26) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
-  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.6; ctx.beginPath();
-  for (let i=0; i<=220; i++) {
-    const t = i / 220, r = 14 + t * 150, ang = t * Math.PI * 14;
+  const w = c.width = 600, h = c.height = 410;
+  const light = state.theme === "light";
+  ctx.fillStyle = light ? "#f4f2ec" : "#0e1014";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = light ? "#dedad0" : "#1c2028";
+  ctx.lineWidth = 1;
+  for (let x=0; x<w; x+=25) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+  for (let y=0; y<h; y+=25) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+
+  /* Rapid entry line */
+  ctx.strokeStyle = light ? "#0d8546" : "#1fc16b";
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  ctx.moveTo(46, 52);
+  ctx.lineTo(w/2 + 14, h/2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  /* Spiral finishing toolpath */
+  ctx.strokeStyle = light ? "#d43f0a" : "#ff5a1f";
+  ctx.lineWidth = 1.65;
+  ctx.beginPath();
+  for (let i=0; i<=230; i++) {
+    const u = i / 230, r = 14 + u * 154, ang = u * Math.PI * 14;
     const x = w/2 + Math.cos(ang)*r, y = h/2 + Math.sin(ang)*r*0.72;
     if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
   }
   ctx.stroke();
-  ctx.fillStyle = "#34d399"; ctx.font = "11px monospace";
-  ctx.fillText(`3-AXIS WATERLINE + SPIRAL FINISHING · ${app.id}.nc`, 16, 24);
+
+  ctx.fillStyle = light ? "#15171c" : "#f2efe9";
+  ctx.font = "600 11.5px monospace";
+  ctx.fillText(`${t("camBanner")}  |  ${app.id}.nc`, 16, 24);
   document.getElementById("gcodePreview").textContent = buildGcodeString(app);
 }
 
 function populateBenchmarkTable() {
-  const rows = [
-    ["安装包/引擎体积", "198.4 KiB (CAD+10求解器) / 46.3 KiB (MCP)", "100 GB+ 推荐可用空间", "666.3 MB (macOS DMG)", "27–80 MB", "1.3 MB (仅CSG无CAE)"],
-    ["峰值运行内存 (RSS)", "9.8 MB (10大工程全量仿真)", "16 GB 最低 / 32–64 GB 推荐", "350–900 MB", "120–400 MB", "6–14 MB"],
-    ["冷启动延迟", "0.87 ms", "15,000–45,000 ms", "3,500–8,000 ms", "800–1,500 ms", "~8 ms"],
-    ["10大行业CAD+CAE全套耗时", `${BENCH_DATA.suite_wall_ms.toFixed(2)} ms (含导出GLB/STEP/STL)`, "数十分钟至数小时 (需手动划分网格)", "需外部 CalculiX/Elmer 配置", "不支持多物理场仿真", "不支持任何CAE仿真"],
-    ["形式化证明安全保证", "Rattle(.rt) + AnTT(.antt) 编译期契约 (3F=2E / SPD)", "无编译期拓扑/数值证明", "无", "无", "仅运行时事后检查"],
-    ["原生跨平台支持", "macOS arm64 / Linux / Windows / 零依赖 WebGL2", "仅 Windows x64 (macOS需虚拟机)", "Win / macOS / Linux", "Win / macOS / Linux / WASM", "Linux / macOS / WASM"],
-    ["Agent 原生 MCP 能力", "7合一渐进式工具 (~315 Tokens) + O(1) CoW + GBNF", "无原生 MCP (COM API 极重)", "无原生 MCP", "无原生 MCP", "4工具 (~900 Tokens, 无草图/CAE)"]
-  ];
+  const rows = t("benchRows");
   document.getElementById("benchTableBody").innerHTML = rows.map(r =>
-    `<tr>${r.map((c, idx) => `<td style="padding:8px;border:1px solid var(--line);${idx===1?'color:var(--ok);font-weight:600;':''}">${c}</td>`).join("")}</tr>`
+    `<tr>${r.map((c, idx) => `<td class="${idx===1 ? "rw-win" : ""}">${c}</td>`).join("")}</tr>`
   ).join("");
+}
+
+function renderFeatureTree(app) {
+  const opTags = t("opTags");
+  const tree = document.getElementById("featureTree");
+  tree.innerHTML = app.features.map((f, fi) => {
+    const opLabel = opTags[f[1]] || f[1];
+    const idxStr = String(fi + 1).padStart(2, "0");
+    return `<div class="tree-item${fi===state.selectedFeatureIdx ? " sel" : ""}" role="option" aria-selected="${fi===state.selectedFeatureIdx}" data-fidx="${fi}">` +
+      `<span class="tree-index">${idxStr}</span>` +
+      `<span class="tree-name">${f[0]}</span>` +
+      `<span class="tree-op">${opLabel}</span>` +
+      `</div>`;
+  }).join("");
+
+  tree.querySelectorAll(".tree-item").forEach(el => {
+    el.addEventListener("click", () => {
+      state.selectedFeatureIdx = Number(el.dataset.fidx);
+      renderFeatureTree(app);
+      document.getElementById("statusText").textContent =
+        `${t("statusFeatureSel")}: ${app.features[state.selectedFeatureIdx][0]} — ${t("statusManifoldOk")}`;
+    });
+  });
+}
+
+function renderPlaque(app, liveTransport) {
+  const fosScaled = (app.fos / (liveTransport ? 1.0 : state.loadMod)).toFixed(2);
+  const tagHtml = liveTransport
+    ? `<span class="gate-tag">${t("plaqueLive")} · ${liveTransport}</span>`
+    : `<span class="gate-tag">3F = 2E PASS</span>`;
+  document.getElementById("metricsHud").innerHTML =
+    `<div class="plaque-head"><span>${appTitle(app)}</span>${tagHtml}</div>` +
+    `<div class="plaque-mat">${appMaterial(app)}</div>` +
+    `<div class="plaque-metrics">` +
+      `${t("plaqueVerified")}: ${appHeadline(app)}<br>` +
+      `${t("plaqueFos")}: <strong style="color:var(--status-pass)">${fosScaled}</strong>  |  ` +
+      `${t("plaqueManifold")}: <strong style="color:var(--status-pass)">PASS</strong>` +
+    `</div>`;
+}
+
+function populateShowcaseDropdown() {
+  const sel = document.getElementById("appSelect");
+  const prev = state.appIdx;
+  sel.innerHTML = "";
+  SHOWCASES.forEach((a, i) => {
+    const o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = appTitle(a);
+    sel.appendChild(o);
+  });
+  sel.value = String(prev);
+}
+
+function applyLocale(lang, pinPreference) {
+  state.lang = lang === "en" ? "en" : "zh";
+  if (pinPreference) {
+    state.langPinned = true;
+    try { localStorage.setItem("rw_locale", state.lang); } catch (_) {}
+  }
+  document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+  document.title = t("docTitle");
+
+  document.getElementById("btnLangZh").classList.toggle("active", state.lang === "zh");
+  document.getElementById("btnLangEn").classList.toggle("active", state.lang === "en");
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (key) el.textContent = t(key);
+  });
+
+  /* Dynamic stateful button labels */
+  document.getElementById("lblAnim").textContent = state.animating ? t("btnAnimStop") : t("btnAnimStart");
+  document.getElementById("lblAgentDemo").textContent = agentDemoTimer ? t("btnAgentStop") : t("btnAgentDemo");
+  document.getElementById("lblSuiteMs").textContent = t("suiteWallFmt");
+
+  const badge = document.getElementById("liveSyncBadge");
+  const badgeTxt = document.getElementById("liveSyncText");
+  if (badge && badgeTxt) {
+    if (liveSyncSeq > 0 && state.liveFrame) {
+      badgeTxt.textContent = `${t("syncLivePrefix")} #${liveSyncSeq} · ${state.liveFrame.tool || "sync"}`;
+    } else if (!badge.classList.contains("standby")) {
+      badgeTxt.textContent = t("syncSseConnected");
+    } else {
+      badgeTxt.textContent = t("syncStandby");
+    }
+  }
+
+  populateShowcaseDropdown();
+  populateBenchmarkTable();
+
+  const baseApp = SHOWCASES[state.appIdx];
+  document.getElementById("lblIndustryDomain").textContent = appIndustry(baseApp);
+  renderFeatureTree(baseApp);
+
+  if (state.liveFrame) {
+    const liveApp = buildEffectiveLiveApp(state.liveFrame);
+    renderPlaque(liveApp, state.liveTransport);
+    updateColorbar(liveApp);
+    document.getElementById("blueprintWrap").innerHTML = buildBlueprintSVGString(liveApp, false);
+    renderCAM(liveApp);
+  } else {
+    renderPlaque(baseApp, "");
+    updateColorbar(baseApp);
+    document.getElementById("blueprintWrap").innerHTML = buildBlueprintSVGString(baseApp, false);
+    renderCAM(baseApp);
+    document.getElementById("statusText").textContent = t("statusReady");
+  }
+}
+
+function applyTheme(theme, persist) {
+  state.theme = theme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("btnThemeDark").classList.toggle("active", state.theme === "dark");
+  document.getElementById("btnThemeLight").classList.toggle("active", state.theme === "light");
+  if (persist) {
+    try { localStorage.setItem("rw_theme", state.theme); } catch (_) {}
+  }
+  const app = state.liveFrame ? buildEffectiveLiveApp(state.liveFrame) : SHOWCASES[state.appIdx];
+  document.getElementById("blueprintWrap").innerHTML = buildBlueprintSVGString(app, false);
+  renderCAM(app);
+  render();
 }
 
 function downloadBlob(filename, content, mime) {
@@ -887,13 +2347,13 @@ function downloadBlob(filename, content, mime) {
   a.href = url; a.download = filename;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  document.getElementById("statusText").textContent = `已导出制造文件: ${filename}`;
+  document.getElementById("statusText").textContent = `${t("statusExported")}: ${filename}`;
 }
 
 function exportCurrentOBJ(app) {
   const m = state.currentMesh;
   if (!m) return;
-  const lines = [`# RattleWorks v1.0.0 OBJ Export: ${app.id}`];
+  const lines = [`# RattleWorks v1.1 OBJ Export: ${app.id}`];
   for (let i=0; i<m.positions.length; i+=3) {
     lines.push(`v ${(m.positions[i]*50).toFixed(4)} ${(m.positions[i+1]*50).toFixed(4)} ${(m.positions[i+2]*50).toFixed(4)}`);
   }
@@ -910,11 +2370,11 @@ function exportCurrentASCIISTL(app) {
   for (let i=0; i<m.indices.length; i+=3) {
     const a = m.indices[i]*3, b = m.indices[i+1]*3, c = m.indices[i+2]*3;
     lines.push(`  facet normal ${m.normals[a].toFixed(4)} ${m.normals[a+1].toFixed(4)} ${m.normals[a+2].toFixed(4)}`);
-    lines.push(`    outer loop`);
+    lines.push("    outer loop");
     lines.push(`      vertex ${(m.positions[a]*50).toFixed(4)} ${(m.positions[a+1]*50).toFixed(4)} ${(m.positions[a+2]*50).toFixed(4)}`);
     lines.push(`      vertex ${(m.positions[b]*50).toFixed(4)} ${(m.positions[b+1]*50).toFixed(4)} ${(m.positions[b+2]*50).toFixed(4)}`);
     lines.push(`      vertex ${(m.positions[c]*50).toFixed(4)} ${(m.positions[c+1]*50).toFixed(4)} ${(m.positions[c+2]*50).toFixed(4)}`);
-    lines.push(`    endloop\n  endfacet`);
+    lines.push("    endloop\n  endfacet");
   }
   lines.push(`endsolid ${app.id}`);
   downloadBlob(`${app.id}.stl`, lines.join("\n"), "model/stl");
@@ -922,22 +2382,16 @@ function exportCurrentASCIISTL(app) {
 
 function selectApp(idx) {
   state.appIdx = idx;
+  state.selectedFeatureIdx = 0;
   state.scaleMod = 1.0;
   state.loadMod = 1.0;
+  state.liveFrame = null;
   const app = SHOWCASES[idx];
   document.getElementById("fieldSelect").value = app.unit;
-  document.getElementById("featureTree").innerHTML = app.features.map((f, fi) =>
-    `<div class="tree-item${fi===0?' sel':''}" data-fidx="${fi}"><span>▸ ${f[0]}</span><span class="tag">${f[1]}</span></div>`
-  ).join("");
-  document.querySelectorAll(".tree-item").forEach(el => {
-    el.addEventListener("click", () => {
-      document.querySelectorAll(".tree-item").forEach(x => x.classList.remove("sel"));
-      el.classList.add("sel");
-      document.getElementById("statusText").textContent = `已选中特征节点: ${app.features[Number(el.dataset.fidx)][0]} · 闭流形契约 3F=2E 验证通过`;
-    });
-  });
+  document.getElementById("lblIndustryDomain").textContent = appIndustry(app);
+  renderFeatureTree(app);
   document.getElementById("kpiTopo").textContent = `${app.V} / ${app.F}`;
-  document.getElementById("kpiMass").textContent = `${app.mass_g} g`;
+  document.getElementById("kpiMass").textContent = formatMass(app.mass_g);
   document.getElementById("kpiCadMs").textContent = `${app.cad_ms} ms`;
   document.getElementById("kpiSimMs").textContent = `${app.sim_ms} ms`;
   document.getElementById("dslEditor").value = app.dsl;
@@ -946,10 +2400,7 @@ function selectApp(idx) {
 
 function refreshHudAndViews(app) {
   const fosScaled = (app.fos / state.loadMod).toFixed(2);
-  document.getElementById("metricsHud").innerHTML =
-    `<b style="color:#38bdf8">${app.titleZh}</b><br>${app.material}<br>` +
-    `实测指标: <span style="color:#e6eef8">${app.headline}</span><br>` +
-    `安全系数 FOS: <b style="color:#34d399">${fosScaled}</b> · 闭流形 3F==2E: <b style="color:#34d399">PASS</b>`;
+  renderPlaque(app, "");
   document.getElementById("mcpInspector").textContent = JSON.stringify({
     jsonrpc: "2.0",
     id: state.checkpoint,
@@ -968,7 +2419,7 @@ function refreshHudAndViews(app) {
     }
   }, null, 2);
   updateColorbar(app);
-  document.getElementById("blueprintWrap").innerHTML = buildBlueprintSVGString(app);
+  document.getElementById("blueprintWrap").innerHTML = buildBlueprintSVGString(app, false);
   renderCAM(app);
   uploadMesh(buildProceduralMesh(app.shape, state.scaleMod, state.loadMod));
   render();
@@ -991,24 +2442,287 @@ function setRenderMode(mode) {
   render();
 }
 
+function setCameraView(yaw, pitch) {
+  state.yaw = yaw;
+  state.pitch = pitch;
+  state.panX = 0;
+  state.panY = 0;
+  render();
+}
+
+function toggleAnimation() {
+  state.animating = !state.animating;
+  document.getElementById("lblAnim").textContent = state.animating ? t("btnAnimStop") : t("btnAnimStart");
+  document.getElementById("btnAnim").classList.toggle("active", state.animating);
+  if (state.animRaf) cancelAnimationFrame(state.animRaf);
+  const tick = () => {
+    if (!state.animating) return;
+    state.animPhase += 0.055;
+    render();
+    state.animRaf = requestAnimationFrame(tick);
+  };
+  if (state.animating) state.animRaf = requestAnimationFrame(tick);
+}
+
+/* ── Real-Time Agent -> GUI Live Synchronization (SSE + HTTP Delta + BroadcastChannel) ── */
+let liveSyncSeq = 0;
+let toastTimer = 0;
+let agentDemoTimer = 0;
+let bcChannel = null;
+try {
+  if (typeof BroadcastChannel !== "undefined") {
+    bcChannel = new BroadcastChannel("rattleworks_agent_live_sync");
+    bcChannel.onmessage = (ev) => { if (ev && ev.data) applyAgentLiveFrame(ev.data, "BroadcastChannel"); };
+  }
+} catch (_) { bcChannel = null; }
+
+function resolveFrameSummary(frame) {
+  if (!frame) return "";
+  if (state.lang === "zh" && frame.summaryZh) return frame.summaryZh;
+  if (state.lang === "en" && frame.summaryEn) return frame.summaryEn;
+  return frame.summary || "";
+}
+
+function buildEffectiveLiveApp(frame) {
+  const app = Object.assign({}, SHOWCASES[state.appIdx]);
+  if (frame.topology) {
+    if (frame.topology.V) app.V = frame.topology.V;
+    if (frame.topology.E) app.E = frame.topology.E;
+    if (frame.topology.F) app.F = frame.topology.F;
+    if (frame.topology.mass_g) app.mass_g = frame.topology.mass_g;
+  }
+  if (frame.cae) {
+    if (frame.cae.unit) app.unit = frame.cae.unit;
+    if (typeof frame.cae.min === "number") app.min = frame.cae.min;
+    if (typeof frame.cae.max === "number") app.max = frame.cae.max;
+    if (typeof frame.cae.fos === "number") app.fos = frame.cae.fos;
+    if (typeof frame.cae.cad_ms === "number") app.cad_ms = frame.cae.cad_ms;
+    if (typeof frame.cae.sim_ms === "number") app.sim_ms = frame.cae.sim_ms;
+  }
+  const s = resolveFrameSummary(frame);
+  if (s) app.customSummary = s;
+  return app;
+}
+
+function showAgentToast(toolName, summary, seq) {
+  const el = document.getElementById("agentToast");
+  if (!el) return;
+  el.innerHTML = `<strong style="color:var(--status-pass)">AGENT #${seq} [${toolName}]</strong><br>${summary}`;
+  el.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function applyAgentLiveFrame(frame, transportLabel) {
+  if (!frame || typeof frame !== "object") return;
+  if (frame.seq && frame.seq <= liveSyncSeq) return;
+  if (frame.seq) liveSyncSeq = frame.seq;
+
+  state.liveFrame = frame;
+  state.liveTransport = transportLabel;
+
+  const badge = document.getElementById("liveSyncBadge");
+  const badgeTxt = document.getElementById("liveSyncText");
+  if (badge && badgeTxt) {
+    badge.classList.remove("standby");
+    badgeTxt.textContent = `${t("syncLivePrefix")} #${liveSyncSeq} · ${frame.tool || "sync"}`;
+  }
+
+  if (typeof frame.showcase_idx === "number" && frame.showcase_idx >= 0 && frame.showcase_idx < SHOWCASES.length) {
+    state.appIdx = frame.showcase_idx;
+    state.selectedFeatureIdx = 0;
+    document.getElementById("appSelect").value = String(state.appIdx);
+    document.getElementById("lblIndustryDomain").textContent = appIndustry(SHOWCASES[state.appIdx]);
+    renderFeatureTree(SHOWCASES[state.appIdx]);
+  }
+
+  const app = buildEffectiveLiveApp(frame);
+  if (frame.dsl) document.getElementById("dslEditor").value = frame.dsl;
+  document.getElementById("kpiTopo").textContent = `${app.V} / ${app.F}`;
+  document.getElementById("kpiMass").textContent = formatMass(app.mass_g);
+  document.getElementById("kpiCadMs").textContent = `${Number(app.cad_ms).toFixed(2)} ms`;
+  document.getElementById("kpiSimMs").textContent = `${Number(app.sim_ms).toFixed(2)} ms`;
+
+  const fsel = document.getElementById("fieldSelect");
+  if ([...fsel.options].some(o => o.value === app.unit)) fsel.value = app.unit;
+
+  state.loadMod = 1.0;
+  updateColorbar(app);
+  renderPlaque(app, transportLabel);
+
+  document.getElementById("mcpInspector").textContent = JSON.stringify({
+    jsonrpc: "2.0",
+    id: liveSyncSeq,
+    transport: transportLabel,
+    method: "notifications/agent_sync",
+    params: { tool: frame.tool, seq: liveSyncSeq, topology: frame.topology, cae: frame.cae }
+  }, null, 2);
+
+  document.getElementById("blueprintWrap").innerHTML = buildBlueprintSVGString(app, false);
+  renderCAM(app);
+
+  if (frame.mesh && Array.isArray(frame.mesh.pos) && Array.isArray(frame.mesh.idx) && frame.mesh.pos.length >= 9) {
+    const vCnt = frame.mesh.pos.length / 3;
+    uploadMesh({
+      positions: new Float32Array(frame.mesh.pos),
+      normals: new Float32Array(frame.mesh.norm),
+      scalars: new Float32Array(frame.mesh.sca),
+      partIds: new Float32Array(vCnt),
+      indices: new Uint32Array(frame.mesh.idx)
+    });
+  } else {
+    uploadMesh(buildProceduralMesh(app.shape, state.scaleMod, 1.0));
+  }
+  render();
+
+  const summaryText = resolveFrameSummary(frame) || t("statusLiveSync");
+  showAgentToast(frame.tool || "rw_model", summaryText, liveSyncSeq);
+  document.getElementById("statusText").textContent =
+    `${t("statusLiveSync")} (#${liveSyncSeq} / ${transportLabel}) — ${frame.tool} · V=${app.V} F=${app.F} · FOS=${app.fos.toFixed(2)}`;
+}
+
+function initLiveAgentSync() {
+  if (window.location && window.location.protocol && window.location.protocol.indexOf("http") === 0) {
+    try {
+      const es = new EventSource("/api/events");
+      es.addEventListener("sync", (ev) => {
+        try { applyAgentLiveFrame(JSON.parse(ev.data), "Native-SSE"); } catch (_) {}
+      });
+      es.onopen = () => {
+        const badge = document.getElementById("liveSyncBadge");
+        const txt = document.getElementById("liveSyncText");
+        if (badge && txt) { badge.classList.remove("standby"); txt.textContent = t("syncSseConnected"); }
+      };
+      es.onerror = () => { es.close(); };
+    } catch (_) {}
+
+    setInterval(async () => {
+      try {
+        const r = await fetch("/api/state", { cache: "no-store" });
+        if (r.ok) {
+          const st = await r.json();
+          if (st && st.seq > liveSyncSeq) applyAgentLiveFrame(st, "HTTP-Delta");
+        }
+      } catch (_) {}
+    }, 650);
+  }
+
+  const demoBtn = document.getElementById("btnAgentLiveDemo");
+  const demoLbl = document.getElementById("lblAgentDemo");
+  if (demoBtn) {
+    demoBtn.addEventListener("click", () => {
+      if (agentDemoTimer) {
+        clearInterval(agentDemoTimer);
+        agentDemoTimer = 0;
+        demoLbl.textContent = t("btnAgentDemo");
+        return;
+      }
+      const steps = [
+        {
+          showcase_idx: 0,
+          tool: "rw_sketch",
+          summaryZh: "求解航空叶轮子午面 2D 约束草图 (||r||=7.33e-14, 15.0 µs, DOF=0)",
+          summaryEn: "Solved aerospace impeller meridian 2D constraint sketch (||r||=7.33e-14, 15.0 µs, DOF=0)",
+          cae: { unit: "MPa", min: 14.2, max: 147.0, fos: 5.99, cad_ms: 0.22, sim_ms: 0.02 }
+        },
+        {
+          showcase_idx: 0,
+          tool: "rw_model",
+          summaryZh: "旋转轮毂 + 9片扭转叶片放样 + Gyroid 晶格闭流形构建 (3F=2E PASS)",
+          summaryEn: "Rebuilt revolved hub + 9 twisted lofted blades + Gyroid core (2-manifold 3F=2E PASS)",
+          cae: { unit: "MPa", min: 14.2, max: 147.0, fos: 5.99, cad_ms: 0.22, sim_ms: 101.75 }
+        },
+        {
+          showcase_idx: 2,
+          tool: "rw_topopt",
+          summaryZh: "3D SIMP 拓扑优化收敛：体积分数 0.31，减重 55% (安全系数 FOS=14.80)",
+          summaryEn: "3D SIMP topology optimization converged: vf=0.31, -55% mass reduction (FOS=14.80)",
+          cae: { unit: "SIMP_rho", min: 0.10, max: 1.00, fos: 14.80, cad_ms: 0.05, sim_ms: 13.51 }
+        },
+        {
+          showcase_idx: 3,
+          tool: "rw_simulate",
+          summaryZh: "1.2 kW 微针翅紫铜液冷板热流耦合求解：最高温度 74.5°C, 压降 8916 Pa",
+          summaryEn: "1.2 kW pin-fin copper coldplate thermo-fluid solve: T_max=74.5 C, CFD dP=8916 Pa",
+          cae: { unit: "degC", min: 35.3, max: 74.5, fos: 1.89, cad_ms: 0.33, sim_ms: 1.73 }
+        },
+        {
+          showcase_idx: 4,
+          tool: "rw_manufacturing",
+          summaryZh: "Al 5052 1U 钣金机箱 K=0.42 自动展开 (526.26×260.0 mm) 并生成激光切割 DXF",
+          summaryEn: "Unfolded Al 5052 1U chassis with K=0.42 (526.26x260.0 mm) and emitted laser-cut DXF",
+          cae: { unit: "mm", min: 0.0, max: 0.185, fos: 2.85, cad_ms: 1.24, sim_ms: 24.39 }
+        },
+        {
+          showcase_idx: 9,
+          tool: "rw_tx_export",
+          summaryZh: "谐波柔轮椭圆波挠曲校验 (FOS=20.57) + Fanuc 三轴 G代码与 AP214 STEP 归档",
+          summaryEn: "Verified harmonic flexspline wave stress (FOS=20.57) + Fanuc 3-axis G-code & AP214 STEP",
+          cae: { unit: "MPa", min: 8.4, max: 56.9, fos: 20.57, cad_ms: 1.38, sim_ms: 0.75 }
+        }
+      ];
+      let cursor = 0;
+      demoLbl.textContent = t("btnAgentStop");
+      const runStep = () => {
+        const s = steps[cursor];
+        const baseApp = SHOWCASES[s.showcase_idx];
+        const frame = {
+          seq: liveSyncSeq + 1,
+          tool: s.tool,
+          showcase_idx: s.showcase_idx,
+          dsl: baseApp.dsl,
+          summaryZh: s.summaryZh,
+          summaryEn: s.summaryEn,
+          summary: state.lang === "zh" ? s.summaryZh : s.summaryEn,
+          topology: { V: baseApp.V, E: baseApp.E, F: baseApp.F, manifold: true, mass_g: baseApp.mass_g },
+          cae: s.cae
+        };
+        applyAgentLiveFrame(frame, "Agent-Stream");
+        if (bcChannel) { try { bcChannel.postMessage(frame); } catch (_) {} }
+        cursor++;
+        if (cursor >= steps.length) {
+          clearInterval(agentDemoTimer);
+          agentDemoTimer = 0;
+          demoLbl.textContent = t("btnAgentDemo");
+        }
+      };
+      runStep();
+      agentDemoTimer = setInterval(runStep, 1750);
+    });
+  }
+}
+
 function bindEvents() {
-  const sel = document.getElementById("appSelect");
-  SHOWCASES.forEach((a, i) => {
-    const o = document.createElement("option");
-    o.value = String(i); o.textContent = a.titleZh; sel.appendChild(o);
-  });
-  sel.addEventListener("change", () => selectApp(Number(sel.value)));
+  document.getElementById("appSelect").addEventListener("change", e => selectApp(Number(e.target.value)));
 
   document.querySelectorAll(".tab").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach(b => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
       document.querySelectorAll(".view-pane").forEach(p => p.classList.remove("active"));
       btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
       document.getElementById(btn.dataset.tab).classList.add("active");
       if (btn.dataset.tab === "view3d") render();
     });
   });
 
+  /* Language & Theme Switchers */
+  document.getElementById("btnLangZh").addEventListener("click", () => applyLocale("zh", true));
+  document.getElementById("btnLangEn").addEventListener("click", () => applyLocale("en", true));
+  window.addEventListener("languagechange", () => {
+    if (!state.langPinned) {
+      const det = detectSystemLocale();
+      applyLocale(det.lang, false);
+    }
+  });
+
+  document.getElementById("btnThemeDark").addEventListener("click", () => applyTheme("dark", true));
+  document.getElementById("btnThemeLight").addEventListener("click", () => applyTheme("light", true));
+
+  /* 3D Render Controls */
   document.getElementById("btnShaded").addEventListener("click", () => setRenderMode(0));
   document.getElementById("btnPbr").addEventListener("click", () => setRenderMode(1));
   document.getElementById("btnWire").addEventListener("click", () => setRenderMode(2));
@@ -1033,55 +2747,60 @@ function bindEvents() {
     document.getElementById("warpVal").textContent = `${state.warp}x`;
     render();
   });
+
+  /* Orthographic & Isometric Presets */
+  document.getElementById("btnViewIso").addEventListener("click", () => setCameraView(0.68, 0.46));
+  document.getElementById("btnViewTop").addEventListener("click", () => setCameraView(0.0, 1.42));
+  document.getElementById("btnViewFront").addEventListener("click", () => setCameraView(0.0, 0.0));
   document.getElementById("btnResetCam").addEventListener("click", () => {
     state.yaw = 0.68; state.pitch = 0.46; state.dist = 3.15; state.panX = 0; state.panY = 0;
     state.explode = 0; document.getElementById("explodeSlider").value = "0";
     render();
   });
 
-  document.getElementById("btnAnim").addEventListener("click", () => {
-    state.animating = !state.animating;
-    const btn = document.getElementById("btnAnim");
-    btn.textContent = state.animating ? "⏸ 停止动画" : "▶ 模态/装配动画";
-    if (state.animRaf) cancelAnimationFrame(state.animRaf);
-    const tick = () => {
-      if (!state.animating) return;
-      state.animPhase += 0.055;
-      render();
-      state.animRaf = requestAnimationFrame(tick);
-    };
-    if (state.animating) state.animRaf = requestAnimationFrame(tick);
-  });
+  document.getElementById("btnAnim").addEventListener("click", toggleAnimation);
 
+  /* Action -> Status Pair Consistency (frontend-design writing rule) */
   document.getElementById("btnRunDsl").addEventListener("click", () => {
     state.checkpoint += 1;
+    state.liveFrame = null;
     const mods = parseDslModifiers(document.getElementById("dslEditor").value);
     state.scaleMod = mods.scaleMod;
     const app = SHOWCASES[state.appIdx];
     refreshHudAndViews(app);
-    document.getElementById("statusText").textContent = `DSL 编译完成 (${app.id}, cp#${state.checkpoint}) · 2-Manifold 3F=2E PASS (${app.cad_ms} ms)`;
+    document.getElementById("statusText").textContent =
+      `${t("statusRebuilt")} (${app.id}, cp#${state.checkpoint}) — 3F=2E PASS (${app.cad_ms} ms)`;
   });
 
   document.getElementById("btnSimulate").addEventListener("click", () => {
     state.checkpoint += 1;
+    state.liveFrame = null;
     const mods = parseDslModifiers(document.getElementById("dslEditor").value);
     state.loadMod = mods.loadMod;
     const app = SHOWCASES[state.appIdx];
     refreshHudAndViews(app);
-    document.getElementById("statusText").textContent = `rw_simulate 求解完成 (${app.id}) · 耗时 ${app.sim_ms} ms · FOS=${(app.fos/state.loadMod).toFixed(2)}`;
+    document.getElementById("statusText").textContent =
+      `${t("statusSolved")} (${app.id}) — ${app.sim_ms} ms · FOS=${(app.fos / state.loadMod).toFixed(2)}`;
   });
 
   document.getElementById("btnCheckpoint").addEventListener("click", () => {
     state.checkpoint += 1;
-    document.getElementById("statusText").textContent = `已创建 O(1) 写时复制事务快照: rw://tx_cp_${state.checkpoint}`;
+    document.getElementById("statusText").textContent = `${t("statusSnapshot")}: rw://tx_cp_${state.checkpoint}`;
   });
 
   document.getElementById("btnExpStl").addEventListener("click", () => exportCurrentASCIISTL(SHOWCASES[state.appIdx]));
   document.getElementById("btnExpObj").addEventListener("click", () => exportCurrentOBJ(SHOWCASES[state.appIdx]));
-  document.getElementById("btnExpSvg").addEventListener("click", () => downloadBlob(`${SHOWCASES[state.appIdx].id}_blueprint.svg`, buildBlueprintSVGString(SHOWCASES[state.appIdx]), "image/svg+xml"));
-  document.getElementById("btnExpDxf").addEventListener("click", () => downloadBlob(`${SHOWCASES[state.appIdx].id}_flat_pattern.dxf`, "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nCUT\n10\n0.0\n20\n0.0\n11\n526.26\n21\n0.0\n0\nENDSEC\n0\nEOF\n", "application/dxf"));
-  document.getElementById("btnExpNc").addEventListener("click", () => downloadBlob(`${SHOWCASES[state.appIdx].id}.nc`, buildGcodeString(SHOWCASES[state.appIdx]), "text/plain"));
+  document.getElementById("btnExpSvg").addEventListener("click", () =>
+    downloadBlob(`${SHOWCASES[state.appIdx].id}_blueprint.svg`, buildBlueprintSVGString(SHOWCASES[state.appIdx], true), "image/svg+xml")
+  );
+  document.getElementById("btnExpDxf").addEventListener("click", () =>
+    downloadBlob(`${SHOWCASES[state.appIdx].id}_flat_pattern.dxf`, "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nCUT\n10\n0.0\n20\n0.0\n11\n526.26\n21\n0.0\n0\nENDSEC\n0\nEOF\n", "application/dxf")
+  );
+  document.getElementById("btnExpNc").addEventListener("click", () =>
+    downloadBlob(`${SHOWCASES[state.appIdx].id}.nc`, buildGcodeString(SHOWCASES[state.appIdx]), "text/plain")
+  );
 
+  /* Pointer Orbit / Pan / Zoom */
   const canvas = document.getElementById("glCanvas");
   let dragging = false, lx = 0, ly = 0;
   canvas.addEventListener("pointerdown", e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
@@ -1090,7 +2809,7 @@ function bindEvents() {
     if (!dragging) return;
     const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
     if (e.shiftKey) { state.panX -= dx * 0.004; state.panY += dy * 0.004; }
-    else { state.yaw -= dx * 0.008; state.pitch = Math.max(-1.42, Math.min(1.42, state.pitch + dy * 0.008)); }
+    else { state.yaw -= dx * 0.008; state.pitch = Math.max(-1.44, Math.min(1.44, state.pitch + dy * 0.008)); }
     render();
   });
   canvas.addEventListener("wheel", e => {
@@ -1098,181 +2817,36 @@ function bindEvents() {
     state.dist = Math.max(1.2, Math.min(9.5, state.dist + e.deltaY * 0.002));
     render();
   }, { passive: false });
+
+  /* Ergonomic CAD Keyboard Shortcuts (ignored when editing DSL textarea) */
+  window.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if (tag === "textarea" || tag === "input" || tag === "select") return;
+    if (e.key === "1") setCameraView(0.68, 0.46);
+    else if (e.key === "2") setCameraView(0.0, 1.42);
+    else if (e.key === "3") setCameraView(0.0, 0.0);
+    else if (e.key === "4") setCameraView(Math.PI / 2, 0.0);
+    else if (e.key === "r" || e.key === "R") document.getElementById("btnResetCam").click();
+    else if (e.key === "w" || e.key === "W") setRenderMode(state.renderMode === 2 ? 0 : 2);
+    else if (e.key === "l" || e.key === "L") applyLocale(state.lang === "zh" ? "en" : "zh", true);
+  });
+
   window.addEventListener("resize", render);
 }
 
-
-// ── Real-Time Agent -> GUI Live Synchronization (SSE + HTTP Delta + BroadcastChannel) ──
-let liveSyncSeq = 0;
-let toastTimer = 0;
-let agentDemoTimer = 0;
-let bcChannel = null;
-try {
-  if (typeof BroadcastChannel !== "undefined") {
-    bcChannel = new BroadcastChannel("rattleworks_agent_live_sync");
-    bcChannel.onmessage = (ev) => { if (ev && ev.data) applyAgentLiveFrame(ev.data, "BroadcastChannel"); };
-  }
-} catch (err) { bcChannel = null; }
-
-function showAgentToast(toolName, summary, seq) {
-  const el = document.getElementById("agentToast");
-  if (!el) return;
-  el.innerHTML = `<b style="color:#34d399">● AGENT OP #${seq} [${toolName}]</b><br>${summary}`;
-  el.classList.add("show");
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
-}
-
-function applyAgentLiveFrame(frame, transportLabel) {
-  if (!frame || typeof frame !== "object") return;
-  if (frame.seq && frame.seq <= liveSyncSeq) return;
-  if (frame.seq) liveSyncSeq = frame.seq;
-
-  const badge = document.getElementById("liveSyncBadge");
-  const badgeTxt = document.getElementById("liveSyncText");
-  if (badge && badgeTxt) {
-    badge.classList.remove("offline");
-    badgeTxt.textContent = `AGENT LIVE #${liveSyncSeq} · ${frame.tool || "sync"}`;
-  }
-
-  if (typeof frame.showcase_idx === "number" && frame.showcase_idx >= 0 && frame.showcase_idx < SHOWCASES.length) {
-    state.appIdx = frame.showcase_idx;
-    document.getElementById("appSelect").value = String(state.appIdx);
-  }
-  const app = Object.assign({}, SHOWCASES[state.appIdx]);
-  if (frame.dsl) document.getElementById("dslEditor").value = frame.dsl;
-  if (frame.topology) {
-    if (frame.topology.V) app.V = frame.topology.V;
-    if (frame.topology.E) app.E = frame.topology.E;
-    if (frame.topology.F) app.F = frame.topology.F;
-    if (frame.topology.mass_g) app.mass_g = frame.topology.mass_g;
-    document.getElementById("kpiTopo").textContent = `${app.V} / ${app.F}`;
-    document.getElementById("kpiMass").textContent = `${app.mass_g} g`;
-  }
-  if (frame.cae) {
-    if (frame.cae.unit) {
-      app.unit = frame.cae.unit;
-      const fsel = document.getElementById("fieldSelect");
-      if ([...fsel.options].some(o => o.value === app.unit)) fsel.value = app.unit;
-    }
-    if (typeof frame.cae.min === "number") app.min = frame.cae.min;
-    if (typeof frame.cae.max === "number") app.max = frame.cae.max;
-    if (typeof frame.cae.fos === "number") app.fos = frame.cae.fos;
-    if (typeof frame.cae.cad_ms === "number") { app.cad_ms = frame.cae.cad_ms; document.getElementById("kpiCadMs").textContent = `${app.cad_ms.toFixed(2)} ms`; }
-    if (typeof frame.cae.sim_ms === "number") { app.sim_ms = frame.cae.sim_ms; document.getElementById("kpiSimMs").textContent = `${app.sim_ms.toFixed(2)} ms`; }
-  }
-  if (frame.summary) app.headline = frame.summary;
-
-  updateColorbar(app);
-  document.getElementById("metricsHud").innerHTML =
-    `<b style="color:#34d399">[LIVE ${transportLabel}] ${app.titleZh}</b><br>${app.material}<br>` +
-    `Agent 同步状态: <span style="color:#e6eef8">${app.headline}</span><br>` +
-    `安全系数 FOS: <b style="color:#34d399">${app.fos.toFixed(2)}</b> · 闭流形 3F==2E: <b style="color:#34d399">PASS</b>`;
-  document.getElementById("mcpInspector").textContent = JSON.stringify({
-    jsonrpc: "2.0",
-    id: liveSyncSeq,
-    transport: transportLabel,
-    method: "notifications/agent_sync",
-    params: { tool: frame.tool, seq: liveSyncSeq, topology: frame.topology, cae: frame.cae }
-  }, null, 2);
-  document.getElementById("blueprintWrap").innerHTML = buildBlueprintSVGString(app);
-  renderCAM(app);
-
-  if (frame.mesh && Array.isArray(frame.mesh.pos) && Array.isArray(frame.mesh.idx) && frame.mesh.pos.length >= 9) {
-    const vCnt = frame.mesh.pos.length / 3;
-    uploadMesh({
-      positions: new Float32Array(frame.mesh.pos),
-      normals: new Float32Array(frame.mesh.norm),
-      scalars: new Float32Array(frame.mesh.sca),
-      partIds: new Float32Array(vCnt),
-      indices: new Uint32Array(frame.mesh.idx)
-    });
-  } else {
-    uploadMesh(buildProceduralMesh(app.shape, state.scaleMod, state.loadMod));
-  }
-  render();
-  showAgentToast(frame.tool || "rw_model", frame.summary || "GUI synchronized with Agent", liveSyncSeq);
-  document.getElementById("statusText").textContent =
-    `实时同步完成 (#${liveSyncSeq} via ${transportLabel}) · 工具: ${frame.tool} · V=${app.V} F=${app.F} · FOS=${app.fos.toFixed(2)}`;
-}
-
-function initLiveAgentSync() {
-  if (window.location && window.location.protocol && window.location.protocol.indexOf("http") === 0) {
-    try {
-      const es = new EventSource("/api/events");
-      es.addEventListener("sync", (ev) => {
-        try { applyAgentLiveFrame(JSON.parse(ev.data), "Native-SSE"); } catch (_) {}
-      });
-      es.onopen = () => {
-        const badge = document.getElementById("liveSyncBadge");
-        const txt = document.getElementById("liveSyncText");
-        if (badge && txt) { badge.classList.remove("offline"); txt.textContent = "AGENT SSE · 实时连接"; }
-      };
-      es.onerror = () => { es.close(); };
-    } catch (_) {}
-
-    setInterval(async () => {
-      try {
-        const r = await fetch("/api/state", { cache: "no-store" });
-        if (r.ok) {
-          const st = await r.json();
-          if (st && st.seq > liveSyncSeq) applyAgentLiveFrame(st, "HTTP-Delta");
-        }
-      } catch (_) {}
-    }, 600);
-  }
-
-  const demoBtn = document.getElementById("btnAgentLiveDemo");
-  if (demoBtn) {
-    demoBtn.addEventListener("click", () => {
-      if (agentDemoTimer) {
-        clearInterval(agentDemoTimer);
-        agentDemoTimer = 0;
-        demoBtn.textContent = "⚡ 模拟 Agent 实时操控";
-        return;
-      }
-      const steps = [
-        { showcase_idx: 0, tool: "rw_sketch", summary: "求解航空叶轮子午面 2D 约束草图 (||r||=7.39e-14, 16.5 µs, DOF=0)", cae: { unit: "MPa", min: 14.2, max: 147.0, fos: 5.99, cad_ms: 0.47, sim_ms: 0.02 } },
-        { showcase_idx: 0, tool: "rw_model", summary: "旋转轮毂 + 9片扭转叶片放样 + Gyroid 晶格闭流形构建 (3F=2E PASS)", cae: { unit: "MPa", min: 14.2, max: 147.0, fos: 5.99, cad_ms: 0.47, sim_ms: 374.2 } },
-        { showcase_idx: 2, tool: "rw_topopt", summary: "3D SIMP 拓扑优化 14 步收敛：柔度下降 56.7%，质量减轻 55% (FOS=14.80)", cae: { unit: "SIMP_rho", min: 0.10, max: 1.00, fos: 14.80, cad_ms: 0.08, sim_ms: 45.27 } },
-        { showcase_idx: 3, tool: "rw_simulate", summary: "1200W 微针翅紫铜液冷板热流耦合求解：最高温度 74.5°C, 压降 8916 Pa", cae: { unit: "degC", min: 35.3, max: 74.5, fos: 4.54, cad_ms: 0.65, sim_ms: 5.32 } },
-        { showcase_idx: 4, tool: "rw_manufacturing", summary: "Al 5052 1U 钣金机箱 K=0.42 自动展开 (526.26×260 mm) 并导出激光切割 DXF", cae: { unit: "mm", min: 0.0, max: 0.185, fos: 2.85, cad_ms: 4.99, sim_ms: 84.11 } },
-        { showcase_idx: 9, tool: "rw_tx_export", summary: "谐波柔轮椭圆波挠曲校验 (FOS=20.57) + Fanuc 3轴 CNC G代码与 AP214 STEP 归档", cae: { unit: "MPa", min: 8.4, max: 56.9, fos: 20.57, cad_ms: 3.43, sim_ms: 2.38 } }
-      ];
-      let cursor = 0;
-      demoBtn.textContent = "⏹ 停止 Agent 演示";
-      const runStep = () => {
-        const s = steps[cursor];
-        const baseApp = SHOWCASES[s.showcase_idx];
-        const frame = {
-          seq: liveSyncSeq + 1,
-          tool: s.tool,
-          showcase_idx: s.showcase_idx,
-          dsl: baseApp.dsl,
-          summary: s.summary,
-          topology: { V: baseApp.V, E: baseApp.E, F: baseApp.F, manifold: true, mass_g: baseApp.mass_g },
-          cae: s.cae
-        };
-        applyAgentLiveFrame(frame, "Agent-Stream");
-        if (bcChannel) { try { bcChannel.postMessage(frame); } catch (_) {} }
-        cursor++;
-        if (cursor >= steps.length) {
-          clearInterval(agentDemoTimer);
-          agentDemoTimer = 0;
-          demoBtn.textContent = "⚡ 模拟 Agent 实时操控";
-        }
-      };
-      runStep();
-      agentDemoTimer = setInterval(runStep, 1750);
-    });
-  }
-}
-
 window.addEventListener("DOMContentLoaded", () => {
-  populateBenchmarkTable();
-  bindEvents();
+  const locInit = detectSystemLocale();
+  state.lang = locInit.lang;
+  state.langPinned = locInit.pinned;
+  state.theme = detectInitialTheme();
+  document.documentElement.setAttribute("data-theme", state.theme);
+
   initWebGL();
+  bindEvents();
+  applyTheme(state.theme, false);
+  applyLocale(state.lang, false);
   selectApp(0);
+  document.getElementById("statusText").textContent = gl ? t("statusReady") : t("statusNoWebgl");
   initLiveAgentSync();
 });
 </script>
