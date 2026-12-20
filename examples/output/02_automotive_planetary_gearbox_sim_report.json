@@ -22,8 +22,8 @@
     "headline_metric": "T_out=472.8 Nm (DLF=1.439), Root vM=207.4 MPa (FOS=3.16), N_f=1.00e+12 cyc"
   },
   "timing_ms": {
-    "cad_rebuild_ms": 0.898,
-    "cae_solve_ms": 0.657,
-    "total_ms": 1.555
+    "cad_rebuild_ms": 0.753,
+    "cae_solve_ms": 0.647,
+    "total_ms": 1.400
   }
 }

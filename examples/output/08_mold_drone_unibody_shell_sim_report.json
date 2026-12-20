@@ -22,8 +22,8 @@
     "headline_metric": "Fill t=1.09 s (P=24.2 MPa, t_cool=7.7 s), 3.5m Drop v0=8.29 m/s (6482 G)"
   },
   "timing_ms": {
-    "cad_rebuild_ms": 0.762,
+    "cad_rebuild_ms": 0.236,
     "cae_solve_ms": 0.042,
-    "total_ms": 0.804
+    "total_ms": 0.278
   }
 }

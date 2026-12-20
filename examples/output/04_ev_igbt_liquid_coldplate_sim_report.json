@@ -22,8 +22,8 @@
     "headline_metric": "T_max=74.5 C (dT=39.2 K @ 1.2 kW), CFD dP=8916 Pa, warpage=0.105 mm"
   },
   "timing_ms": {
-    "cad_rebuild_ms": 0.332,
-    "cae_solve_ms": 1.729,
-    "total_ms": 2.061
+    "cad_rebuild_ms": 0.337,
+    "cae_solve_ms": 1.667,
+    "total_ms": 2.004
   }
 }

@@ -22,8 +22,8 @@
     "headline_metric": "Wave flexure vM=56.9 MPa (FOS=20.57), CAM=139 lines (5880 mm, 4.20 min)"
   },
   "timing_ms": {
-    "cad_rebuild_ms": 1.380,
-    "cae_solve_ms": 0.753,
-    "total_ms": 2.133
+    "cad_rebuild_ms": 0.760,
+    "cae_solve_ms": 0.741,
+    "total_ms": 1.501
   }
 }

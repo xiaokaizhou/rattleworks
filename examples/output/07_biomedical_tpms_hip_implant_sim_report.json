@@ -22,8 +22,8 @@
     "headline_metric": "ISO 7206-4 vM=286.0 MPa (Static FOS=2.78, Goodman FOS=1.92), E_tpms=15.9 GPa"
   },
   "timing_ms": {
-    "cad_rebuild_ms": 0.128,
-    "cae_solve_ms": 0.722,
-    "total_ms": 0.850
+    "cad_rebuild_ms": 0.117,
+    "cae_solve_ms": 0.725,
+    "total_ms": 0.842
   }
 }

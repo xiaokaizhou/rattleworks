@@ -22,8 +22,8 @@
     "headline_metric": "45k RPM vM_max=147.0 MPa (FOS=5.99), u_max=0.031 mm, f1=5340.8 Hz"
   },
   "timing_ms": {
-    "cad_rebuild_ms": 0.217,
-    "cae_solve_ms": 101.751,
-    "total_ms": 101.968
+    "cad_rebuild_ms": 0.223,
+    "cae_solve_ms": 101.325,
+    "total_ms": 101.548
   }
 }

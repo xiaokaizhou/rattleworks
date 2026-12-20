@@ -22,8 +22,8 @@
     "headline_metric": "35 MPa Lame vM=72.5 MPa (FOS=4.00), Oil CFD v_max=12.15 m/s, dP=68229 Pa"
   },
   "timing_ms": {
-    "cad_rebuild_ms": 0.167,
-    "cae_solve_ms": 1.458,
-    "total_ms": 1.625
+    "cad_rebuild_ms": 0.170,
+    "cae_solve_ms": 1.446,
+    "total_ms": 1.616
   }
 }

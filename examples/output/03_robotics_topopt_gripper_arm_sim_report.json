@@ -22,8 +22,8 @@
     "headline_metric": "SIMP vf=0.31 (-55% mass), vM=2.7 MPa (FOS=14.80), tip_u=0.013 mm"
   },
   "timing_ms": {
-    "cad_rebuild_ms": 0.053,
-    "cae_solve_ms": 13.508,
-    "total_ms": 13.561
+    "cad_rebuild_ms": 0.041,
+    "cae_solve_ms": 13.385,
+    "total_ms": 13.426
   }
 }

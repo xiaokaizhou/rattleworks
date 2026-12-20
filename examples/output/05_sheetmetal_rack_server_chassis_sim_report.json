@@ -22,8 +22,8 @@
     "headline_metric": "Unfolded=526.26 x 260.0 mm (BA=4.131 mm), f1=1749.8 Hz, f2=2144.0 Hz"
   },
   "timing_ms": {
-    "cad_rebuild_ms": 1.243,
-    "cae_solve_ms": 24.386,
-    "total_ms": 25.629
+    "cad_rebuild_ms": 0.112,
+    "cae_solve_ms": 24.534,
+    "total_ms": 24.646
   }
 }
