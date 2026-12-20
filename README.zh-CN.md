@@ -5,12 +5,12 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="AGENTS.md">AGENTS.md</a> · <a href="studio/rattleworks_studio.html">WebGL2 工作台</a>
+  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="DESIGN.md">DESIGN.md</a> · <a href="AGENTS.md">AGENTS.md</a> · <a href="studio/rattleworks_studio.html">WebGL2 工作台</a>
 </p>
 
 ---
 
-**RattleWorks (`v1.0.0`)** 将 Anthropic **Rattle (`.rt`) + AnTT (`.antt`)** 编译期形式化几何/物理契约与零依赖跨平台 C11 原生内核（`native/rattleworks` 剥离符号**180.4 KiB**（Apple M5 Pro）/ **198.4 KiB**（Linux x64），`native/rattleworks-mcp` 约 **50 KiB**）、**十求解器多物理场 CAE 与 3D SIMP 拓扑优化套件**，以及 **零外部 CDN 的纯原生 WebGL2 跨平台 Studio 界面** 融为一体。当 AI Agent 通过 MCP 调用建模或仿真工具时，WebGL2 3D 视口、物理场云图、特征树、DSL 代码与工程蓝图均自动实时同步刷新。
+**RattleWorks (`v1.1.0`)** 将 Anthropic **Rattle (`.rt`) + AnTT (`.antt`)** 编译期形式化几何/物理契约与零依赖跨平台 C11 原生内核（`native/rattleworks` 剥离符号 **180.4 KiB**（Apple M5 Pro）/ **198.4 KiB**（Linux x64），`native/rattleworks-mcp` **82.7 KiB**，完整兼容 MCP `2025-03-26` / `2024-11-05` 协议协商）、**十求解器多物理场 CAE 与 3D SIMP 拓扑优化套件**，以及 **工业光学计量风（Precision Metrology Atelier）零依赖 WebGL2 Studio 界面**（支持 **`zh-CN` / `en-US` 中英文自适应与一键切换** 及 **暗色石墨 / 亮色图纸双主题**）融为一体。当 AI Agent 通过 MCP 调用建模或仿真工具时，WebGL2 3D 视口、物理场云图、特征树、DSL 代码与工程蓝图均自动实时同步刷新。
 
 ## 核心特性
 

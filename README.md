@@ -4,13 +4,13 @@
   An ultra-compact (&lt; 200 KB), formally specified SolidWorks-class 3D Parametric CAD, Sheet Metal, Weldment, Assembly, CAM, and 10-Solver Multiphysics CAE Simulation engine built in <strong>Rattle (<code>.rt</code>) + AnTT (<code>.antt</code>)</strong> for AI Agents and Engineers — featuring <strong>Real-Time Agent-to-GUI Live Sync</strong>.
 </p>
 
-<p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="AGENTS.md">AGENTS.md</a> · <a href="studio/rattleworks_studio.html">WebGL2 Studio</a>
+  <p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="DESIGN.md">DESIGN.md</a> · <a href="AGENTS.md">AGENTS.md</a> · <a href="studio/rattleworks_studio.html">WebGL2 Studio</a>
 </p>
 
 ---
 
-**RattleWorks (`v1.0.0`)** pairs compile-time formal dependent-type contracts in Anthropic's **Rattle (`.rt`) + AnTT (`.antt`)** with a zero-dependency portable C11 native kernel (`native/rattleworks`, **`< 200 KB` stripped**; `native/rattleworks-mcp`, **`~50 KB` stripped**), a **10-solver multiphysics CAE & 3D SIMP topology optimization suite**, and a **zero-CDN WebGL2 cross-platform Studio GUI** that updates live (`< 15 ms` Server-Sent Events push) while an AI Agent designs, simulates, optimizes, and generates manufacturing files.
+**RattleWorks (`v1.1.0`)** pairs compile-time formal dependent-type contracts in Anthropic's **Rattle (`.rt`) + AnTT (`.antt`)** with a zero-dependency portable C11 native kernel (`native/rattleworks`, **`180.4 KiB` stripped on macOS arm64**; `native/rattleworks-mcp`, **`82.7 KiB` stripped**, MCP `2025-03-26` / `2024-11-05` compliant), a **10-solver multiphysics CAE & 3D SIMP topology optimization suite**, and a **Precision Metrology Atelier WebGL2 Studio GUI** (adaptive **`zh-CN` / `en-US`** internationalization + **Dark Atelier / Cleanroom Light** dual themes) that updates live (`< 15 ms` Server-Sent Events push) while an AI Agent designs, simulates, optimizes, and generates manufacturing files.
 
 ## Key Capabilities
 
