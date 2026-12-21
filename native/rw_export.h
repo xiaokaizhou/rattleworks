@@ -192,8 +192,9 @@ static inline int rw_export_step(const RwMesh *m, const char *path) {
         fprintf(f, "#%u=CARTESIAN_POINT('',(%.4f,%.4f,%.4f));\n",
                 eid++, m->pos[i].x, m->pos[i].y, m->pos[i].z);
     }
-    uint32_t face_cap = m->t_cnt < 512 ? m->t_cnt : 512; /* compact AP214 shell representation */
-    uint32_t face_ids[512];
+    uint32_t face_cap = m->t_cnt; /* unlimited dynamic AP214 shell representation */
+    uint32_t *face_ids = (uint32_t *)malloc((size_t)(face_cap > 0 ? face_cap : 1) * sizeof(uint32_t));
+    if (!face_ids) { fclose(f); return -1; }
     for (uint32_t t = 0; t < face_cap; ++t) {
         uint32_t loop_id = eid++;
         fprintf(f, "#%u=POLY_LOOP('',(#%u,#%u,#%u));\n",
@@ -222,6 +223,7 @@ static inline int rw_export_step(const RwMesh *m, const char *path) {
     for (uint32_t t = 0; t < face_cap; ++t) {
         fprintf(f, "%s#%u", t ? "," : "", face_ids[t]);
     }
+    free(face_ids);
     fprintf(f, "));\n");
     uint32_t brep_id = eid++;
     fprintf(f, "#%u=MANIFOLD_SOLID_BREP('%s',#%u);\n", brep_id, m->name, shell_id);
