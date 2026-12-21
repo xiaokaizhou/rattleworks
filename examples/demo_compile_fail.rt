@@ -1,0 +1,18 @@
+// demo_compile_fail.rt — Intentional Physics & DMU Violation Demo for `rwc`
+// Running `./native/rwc examples/demo_compile_fail.rt -o /tmp/fail_out` aborts with
+// Clang-formatted file:line:col errors and writes ZERO STEP/GLB deliverables!
+
+#[assembly_gate(min_clearance_mm = 1.0)]
+module broken_sunshade_prototype;
+
+// Fault 1 (Line 10): Non-SPD Poisson's ratio nu = 0.54 >= 0.50 (violates L1 bulk modulus positivity)
+#[cae_gate(study = "static", mat = "al7075", nu = 0.54, min_fos = 2.0)]
+pub part non_spd_coupler = box(40.0, 14.0, 18.0) at(-120.0, 0.0, 9.0);
+
+// Fault 2 (Line 13 & 14): 3D Geometric Clash (penetrating rail profile at x = +90 mm)
+pub part rail_seg_a = box(180.0, 18.0, 24.0) at(0.0, 0.0, 12.0);
+pub part rail_seg_b = box(180.0, 14.0, 20.0) at(60.0, 0.0, 12.0);
+
+// Fault 3 (Line 18): Under-designed 3.5mm thin cantilever under 950 N load -> C3D10 FOS < 2.0 & sag > 1.0 mm
+#[cae_gate(study = "static", mat = "al6063", load_n = 950.0, min_fos = 2.0, max_deflection_mm = 1.0)]
+pub part thin_weak_bracket = box(160.0, 16.0, 6.0) at(0.0, 55.0, 6.0);

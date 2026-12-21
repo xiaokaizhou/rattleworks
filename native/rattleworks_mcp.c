@@ -13,19 +13,20 @@
 #include "rw_cae_tet10.h"
 #include "rw_render.h"
 #include "rw_production.h"
+#include "rw_compile_gate.h"
 
-static const char *RW_MCP_TOOLS_JSON =
-    "{\"tools\":["
-    "{\"name\":\"rw_sketch\",\"description\":\"Solve 2D parametric constraint sketch (Gauss-Newton + Armijo) and audit DOF\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"s\":{\"type\":\"string\",\"description\":\"Sketch DSL or constraint expression\"},\"id\":{\"type\":\"string\"}},\"required\":[\"s\"]}},"
-    "{\"name\":\"rw_model\",\"description\":\"Build/compose real 3D parametric closed-manifold (3F==2E) multi-body solids live to GUI. DSL supports box(sx,sy,sz), cyl(r,h[,segs]), hex(r,h), slot(len,r,h), gear(teeth,mod[,width[,pa[,helix]]]), spring(R,r,pitch,turns), sheet(len,w,t,K,R,flange) with optional at(x,y,z), rot(rx,ry,rz), color(r,g,b); separate features by ';' or newline. Pass op='add' to progressively append parts.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"s\":{\"type\":\"string\",\"description\":\"RattleWorks feature DSL\"},\"op\":{\"type\":\"string\",\"description\":\"'replace' (default) or 'add'/'append'\"}},\"required\":[\"s\"]}},"
-    "{\"name\":\"rw_assembly\",\"description\":\"Solve 3D assembly mates, exact triangle-triangle DMU interference/clearance check, mass/inertia tensor, and hierarchical BOM\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"s\":{\"type\":\"string\"},\"m\":{\"type\":\"string\"}},\"required\":[\"s\"]}},"
-    "{\"name\":\"rw_simulate\",\"description\":\"Run production second-order 10-node tetrahedral (C3D10) multiphysics CAE directly on active 3D geometry (zero external software): t='static'|'modal'|'thermal'|'snap'|'cfd'|'fatigue'|'motion'|'drop'|'plastics'; mat='al6063'|'al7075'|'cfrp_t700s'|'pa66_gf30'|'sus301'|'ti6al4v'|'cu_c11000'\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"t\":{\"type\":\"string\",\"description\":\"static|modal|thermal|snap\"},\"mat\":{\"type\":\"string\",\"description\":\"Certified material preset\"},\"load_n\":{\"type\":\"number\"},\"dt\":{\"type\":\"number\"}},\"required\":[\"t\"]}},"
-    "{\"name\":\"rw_render\",\"description\":\"Render photorealistic studio PNG via multi-core 12-bin SAH-BVH path tracer (12 procedural solid engineering materials, 3-pass A-Trous SVGF denoiser, linearized AgX filmic tone mapping)\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"out\":{\"type\":\"string\",\"description\":\"Output PNG path\"},\"view\":{\"type\":\"string\",\"description\":\"hero|front|top|macro\"},\"mat\":{\"type\":\"string\",\"description\":\"auto|anodized_al|brushed_al|cfrp_twill|pa66_gf30|sus301|brass|fabric|glass|ti6al4v|copper|neodymium|cae_contour\"},\"w\":{\"type\":\"integer\"},\"h\":{\"type\":\"integer\"},\"spp\":{\"type\":\"integer\"},\"dof\":{\"type\":\"number\"}},\"required\":[\"out\"]}},"
-    "{\"name\":\"rw_signoff\",\"description\":\"Execute 6-Gate Production CAE & DMU Sign-Off Pipeline and export unlimited multi-solid ISO 10303-21 STEP AP214, multi-node PBR GLB, per-part STLs, JSON & bilingual HTML certificate\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"dir\":{\"type\":\"string\",\"description\":\"Target output directory\"},\"name\":{\"type\":\"string\",\"description\":\"Assembly product name\"}},\"required\":[\"dir\"]}},"
-    "{\"name\":\"rw_topopt\",\"description\":\"Run 3D SIMP topology optimization with mesh-independent sensitivity filter\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"vf\":{\"type\":\"number\"},\"bc\":{\"type\":\"object\"}},\"required\":[\"id\",\"vf\"]}},"
-    "{\"name\":\"rw_manufacturing\",\"description\":\"Generate sheet-metal K-factor flat pattern (DXF/SVG), mold core/cavity split, 4-view GD&T blueprint, or 3-axis Fanuc CNC G-code\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"out\":{\"type\":\"string\"}},\"required\":[\"id\",\"out\"]}},"
+static const char *RW_MCP_TOOLS_LIST[10] = {
+    "{\"name\":\"rw_sketch\",\"description\":\"Solve 2D parametric constraint sketch (Gauss-Newton + Armijo) and audit DOF\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"s\":{\"type\":\"string\",\"description\":\"Sketch DSL or constraint expression\"},\"id\":{\"type\":\"string\"}},\"required\":[\"s\"]}}",
+    "{\"name\":\"rw_model\",\"description\":\"Build/compose real 3D parametric closed-manifold (3F==2E) multi-body solids live to GUI. DSL supports box(sx,sy,sz), cyl(r,h[,segs]), hex(r,h), slot(len,r,h), gear(teeth,mod[,width[,pa[,helix]]]), spring(R,r,pitch,turns), sheet(len,w,t,K,R,flange) with optional at(x,y,z), rot(rx,ry,rz), color(r,g,b); separate features by ';' or newline. Pass op='add' to progressively append parts.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"s\":{\"type\":\"string\",\"description\":\"RattleWorks feature DSL\"},\"op\":{\"type\":\"string\",\"description\":\"'replace' (default) or 'add'/'append'\"}},\"required\":[\"s\"]}}",
+    "{\"name\":\"rw_assembly\",\"description\":\"Solve 3D assembly mates, exact triangle-triangle DMU interference/clearance check, mass/inertia tensor, and hierarchical BOM\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"s\":{\"type\":\"string\"},\"m\":{\"type\":\"string\"}},\"required\":[\"s\"]}}",
+    "{\"name\":\"rw_simulate\",\"description\":\"Run production second-order 10-node tetrahedral (C3D10) multiphysics CAE directly on active 3D geometry (zero external software): t='static'|'modal'|'thermal'|'snap'|'cfd'|'fatigue'|'motion'|'drop'|'plastics'; mat='al6063'|'al7075'|'cfrp_t700s'|'pa66_gf30'|'sus301'|'ti6al4v'|'cu_c11000'\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"t\":{\"type\":\"string\",\"description\":\"static|modal|thermal|snap\"},\"mat\":{\"type\":\"string\",\"description\":\"Certified material preset\"},\"load_n\":{\"type\":\"number\"},\"dt\":{\"type\":\"number\"}},\"required\":[\"t\"]}}",
+    "{\"name\":\"rw_render\",\"description\":\"Render photorealistic studio PNG via multi-core 12-bin SAH-BVH path tracer (12 procedural solid engineering materials, 3-pass A-Trous SVGF denoiser, linearized AgX filmic tone mapping)\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"out\":{\"type\":\"string\",\"description\":\"Output PNG path\"},\"view\":{\"type\":\"string\",\"description\":\"hero|front|top|macro\"},\"mat\":{\"type\":\"string\",\"description\":\"auto|anodized_al|brushed_al|cfrp_twill|pa66_gf30|sus301|brass|fabric|glass|ti6al4v|copper|neodymium|cae_contour\"},\"w\":{\"type\":\"integer\"},\"h\":{\"type\":\"integer\"},\"spp\":{\"type\":\"integer\"},\"dof\":{\"type\":\"number\"}},\"required\":[\"out\"]}}",
+    "{\"name\":\"rw_signoff\",\"description\":\"Execute 6-Gate Production CAE & DMU Sign-Off Pipeline and export unlimited multi-solid ISO 10303-21 STEP AP214, multi-node PBR GLB, per-part STLs, JSON & bilingual HTML certificate\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"dir\":{\"type\":\"string\",\"description\":\"Target output directory\"},\"name\":{\"type\":\"string\",\"description\":\"Assembly product name\"}},\"required\":[\"dir\"]}}",
+    "{\"name\":\"rw_compile\",\"description\":\"Compile a physics-gated Rattle (.rt) hardware module through 4 sequential compile-time passes (L1 constitutive SPD/contract -> L2 3F==2E manifold + exact 3D DMU clash/clearance -> L3 per-part C3D10 static/modal/thermal/snap PDE gates -> L4 hermetic STEP AP214 / PBR GLB / HTML certificate / optional studio PNG; atomic delete-on-error if any gate fails)\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"src\":{\"type\":\"string\",\"description\":\"Inline .rt module source with #[assembly_gate(...)] and #[cae_gate(...)] attributes\"},\"file\":{\"type\":\"string\",\"description\":\"Path to .rt source file (alternative to src)\"},\"dir\":{\"type\":\"string\",\"description\":\"Optional output directory for certified STEP/GLB/HTML/PNG\"},\"render\":{\"type\":\"integer\",\"description\":\"1 to path-trace studio PNG on compile pass, 0 otherwise\"}},\"required\":[]}}",
+    "{\"name\":\"rw_topopt\",\"description\":\"Run 3D SIMP topology optimization with mesh-independent sensitivity filter\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"vf\":{\"type\":\"number\"},\"bc\":{\"type\":\"object\"}},\"required\":[\"id\",\"vf\"]}}",
+    "{\"name\":\"rw_manufacturing\",\"description\":\"Generate sheet-metal K-factor flat pattern (DXF/SVG), mold core/cavity split, 4-view GD&T blueprint, or 3-axis Fanuc CNC G-code\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"out\":{\"type\":\"string\"}},\"required\":[\"id\",\"out\"]}}",
     "{\"name\":\"rw_tx_export\",\"description\":\"O(1) CoW transaction checkpoint/rollback/diff and unlimited STEP AP214 / GLB / STL / OBJ export\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"op\":{\"type\":\"string\"},\"ref\":{\"type\":\"string\"},\"fmt\":{\"type\":\"string\"}},\"required\":[\"op\"]}}"
-    "]}";
+};
 
 static float mcp_sdf_box(float x, float y, float z, void *ctx) {
     (void)x; (void)y; (void)z; (void)ctx;
@@ -163,6 +164,20 @@ static void mcp_extract_protocol_version(const char *line, char *ver_out, size_t
         }
     }
     snprintf(ver_out, cap, "2025-03-26");
+}
+
+static void mcp_json_escape_str(const char *in, char *out, size_t cap) {
+    if (!out || cap == 0) return;
+    size_t j = 0;
+    for (const char *p = in ? in : ""; *p && j + 3 < cap; ++p) {
+        unsigned char c = (unsigned char)*p;
+        if (c == '"' || c == '\\') { out[j++] = '\\'; out[j++] = (char)c; }
+        else if (c == '\n') { out[j++] = '\\'; out[j++] = 'n'; }
+        else if (c == '\r') { out[j++] = '\\'; out[j++] = 'r'; }
+        else if (c == '\t') { out[j++] = '\\'; out[j++] = 't'; }
+        else if (c >= 32) { out[j++] = (char)c; }
+    }
+    out[j] = '\0';
 }
 
 static void mcp_emit_tool_result(const char *id_tok, const char *payload_json) {
@@ -635,19 +650,23 @@ int main(void) {
             char proto[32];
             mcp_extract_protocol_version(line, proto, sizeof(proto));
             printf("{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":{\"protocolVersion\":\"%s\","
-                   "\"serverInfo\":{\"name\":\"rattleworks-mcp\",\"version\":\"2.0.0\",\"liveSync\":true,\"c3d10\":true,\"pathTracer\":true},"
+                   "\"serverInfo\":{\"name\":\"rattleworks-mcp\",\"version\":\"2.1.0\",\"liveSync\":true,\"c3d10\":true,\"pathTracer\":true,\"compileGate\":true},"
                    "\"capabilities\":{\"tools\":{\"listChanged\":false}}}}\n",
                    id_tok, proto);
         } else if (strstr(line, "\"ping\"")) {
             printf("{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":{}}\n", id_tok);
         } else if (strstr(line, "\"tools/list\"")) {
-            printf("{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":%s}\n", id_tok, RW_MCP_TOOLS_JSON);
+            printf("{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":{\"tools\":[", id_tok);
+            for (size_t ti = 0; ti < 10; ++ti) {
+                printf("%s%s", (ti > 0 ? "," : ""), RW_MCP_TOOLS_LIST[ti]);
+            }
+            printf("]}}\n");
         } else if (strstr(line, "\"resources/list\"")) {
             printf("{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":{\"resources\":[]}}\n", id_tok);
         } else if (strstr(line, "\"prompts/list\"")) {
             printf("{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":{\"prompts\":[]}}\n", id_tok);
         } else if (strstr(line, "\"tools/call\"")) {
-            char payload[4096];
+            char payload[16384];
             if (strstr(line, "\"rw_sketch\"")) {
                 double t0 = mcp_now_ms();
                 RwSketch2D sk;
@@ -1120,6 +1139,55 @@ int main(void) {
                          "{\"ok\":%s,\"tool\":\"rw_tx_export\",\"sync_seq\":%llu,\"tx_checkpoint\":\"rw://cp_%d\",\"verts\":%u,\"ref\":\"%s\"}",
                          exp_ok ? "true" : "false", (unsigned long long)sync_seq, tx_gen, active_mesh.v_cnt, ref_s);
                 mcp_emit_tool_result(id_tok, payload);
+            } else if (strstr(line, "\"rw_compile\"")) {
+                char rt_src[16384] = "";
+                char rt_file[512] = "";
+                char out_dir[512] = "";
+                mcp_extract_json_string(line, "src", rt_src, sizeof(rt_src));
+                mcp_extract_json_string(line, "file", rt_file, sizeof(rt_file));
+                mcp_extract_json_string(line, "dir", out_dir, sizeof(out_dir));
+                int do_render = (int)mcp_extract_json_number(line, "render", 0.0);
+
+                RwCompileResult cres;
+                int rc = 1;
+                if (rt_src[0]) {
+                    rc = rw_compile_rt_source(rt_src, rt_file[0] ? rt_file : "<mcp_inline.rt>", out_dir, do_render, &cres);
+                } else if (rt_file[0]) {
+                    rc = rw_compile_rt_file(rt_file, out_dir, do_render, &cres);
+                } else {
+                    memset(&cres, 0, sizeof(cres));
+                    snprintf(cres.source_path, sizeof(cres.source_path), "<mcp>");
+                    rw_cg_emit_diag_(&cres, 1, 1, 1, "L0-MCP-ARGS", "provide either 'src' (inline .rt code) or 'file' (.rt path)");
+                }
+                sync_seq++;
+                rw_sync_publish_state(rw_sync_default_path(), sync_seq, "rw_compile",
+                                      rc == 0 ? "rwc Compile-Time Physics Verification PASSED (L1+L2+L3+L4)"
+                                              : "rwc Compile-Time Physics Gate REJECTED (Artifacts Withheld)",
+                                      1, rt_src[0] ? rt_src : current_dsl, &active_mesh, NULL, "MPa",
+                                      last_min, last_max, last_fos, last_cad_ms, cres.compile_wall_ms);
+
+                size_t off = (size_t)snprintf(payload, sizeof(payload),
+                    "{\"ok\":%s,\"tool\":\"rw_compile\",\"sync_seq\":%llu,"
+                    "\"module\":\"%s\",\"parts\":%u,\"tris\":%u,"
+                    "\"clashes\":%u,\"min_clearance_mm\":%.3f,\"errors\":%u,"
+                    "\"compile_ms\":%.2f,\"step_path\":\"%s\",\"glb_path\":\"%s\","
+                    "\"cert_html\":\"%s\",\"render_png\":\"%s\",\"diagnostics\":[",
+                    (rc == 0) ? "true" : "false", (unsigned long long)sync_seq,
+                    cres.module_name, cres.part_cnt, cres.total_tris,
+                    cres.clash_pairs, cres.measured_min_clearance_mm, cres.error_cnt,
+                    cres.compile_wall_ms, cres.step_path, cres.glb_path,
+                    cres.cert_html_path, cres.render_png_path);
+                for (uint32_t di = 0; di < cres.diag_cnt && off + 512 < sizeof(payload); ++di) {
+                    char esc_msg[700];
+                    mcp_json_escape_str(cres.diags[di].message, esc_msg, sizeof(esc_msg));
+                    off += (size_t)snprintf(payload + off, sizeof(payload) - off,
+                        "%s{\"line\":%d,\"col\":%d,\"severity\":\"%s\",\"code\":\"%s\",\"message\":\"%s\"}",
+                        (di > 0 ? "," : ""), cres.diags[di].line, cres.diags[di].col,
+                        cres.diags[di].is_error ? "error" : "note",
+                        cres.diags[di].code, esc_msg);
+                }
+                snprintf(payload + off, sizeof(payload) - off, "]}");
+                mcp_emit_tool_result(id_tok, payload);
             } else if (strstr(line, "\"rw_manufacturing\"")) {
                 sync_seq++;
                 rw_sync_publish_state(rw_sync_default_path(), sync_seq, "rw_manufacturing",
@@ -1127,7 +1195,7 @@ int main(void) {
                                       9, current_dsl, &active_mesh, NULL, "MPa",
                                       last_min, last_max, last_fos, last_cad_ms, last_sim_ms);
                 snprintf(payload, sizeof(payload),
-                         "{\"ok\":true,\"tool\":\"rw_manufacturing\",\"sync_seq\":%llu,\"engine\":\"rattleworks-mcp-2.0.0\"}",
+                         "{\"ok\":true,\"tool\":\"rw_manufacturing\",\"sync_seq\":%llu,\"engine\":\"rattleworks-mcp-2.1.0\"}",
                          (unsigned long long)sync_seq);
                 mcp_emit_tool_result(id_tok, payload);
             } else {

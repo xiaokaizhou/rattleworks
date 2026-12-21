@@ -1,0 +1,51 @@
+// juniper_compile_verified.rt — RattleWorks v2.1 Compile-Time Physics-Verified Hardware Module
+// Compile with: ./native/rwc examples/juniper_compile_verified.rt -o examples/output/compile_verified --render
+
+#[assembly_gate(min_clearance_mm = 2.0)]
+module juniper_sunshade_drive_subassembly;
+
+// 1. Extruded Al 6063-T5 KD Guide Rail Segment (+65K Roof Soak vs 2.00 mm KD Expansion Gap)
+#[cae_gate(
+    study = "static+thermal",
+    mat = "al6063",
+    bc = "both_ends",
+    load_n = 160.0,
+    dt_k = 65.0,
+    thermal_gap_mm = 2.00,
+    min_fos = 2.00,
+    max_deflection_mm = 1.50
+)]
+pub part guide_rail_6063 = box(430.0, 18.0, 24.0) at(0.0, -55.0, 12.0);
+
+// 2. Pultruded T700S 2x2 Twill Orthotropic Carbon-Fiber Roller Tube (OD 15.0 x ID 12.4 x 926 mm)
+#[cae_gate(
+    study = "static+modal",
+    mat = "cfrp_t700s",
+    load_n = 12.0,
+    min_fos = 5.00,
+    max_deflection_mm = 3.08,
+    min_f1_hz = 120.0,
+    max_tsai_wu = 0.25
+)]
+pub part roller_tube_t700s = tube(7.5, 6.2, 926.0, 32) at(0.0, 0.0, 15.0);
+
+// 3. Al 7075-T6 Gold-Anodized KD Dovetail Slip Coupler
+#[cae_gate(
+    study = "static",
+    mat = "al7075",
+    load_n = 240.0,
+    min_fos = 3.00,
+    max_deflection_mm = 0.50
+)]
+pub part kd_coupler_7075 = box(38.0, 10.0, 20.0) at(-190.0, -82.0, 10.0);
+
+// 4. P10-B PA66+30%GF Twin-Prong Quick-Release Roof Clip (Nonlinear Frictional Snap-Fit Contact)
+#[cae_gate(
+    study = "snap",
+    mat = "pa66_gf30",
+    undercut_mm = 1.20,
+    min_fos = 1.50,
+    max_insert_n = 45.0,
+    min_retain_n = 55.0
+)]
+pub part quick_clip_p10b = box(26.0, 14.0, 14.0) at(190.0, -82.0, 7.0);

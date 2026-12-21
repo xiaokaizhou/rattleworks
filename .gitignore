@@ -3,7 +3,12 @@ build/
 bazel-*/
 native/rattleworks
 native/rattleworks-mcp
+native/rwc
+native/.rw_compile_gate_runner
+native/.cae_compile_gate.stamp
 native/*.stripped
+examples/output/compile_verified/
+examples/output/compiled/
 *.o
 *.a
 *.so

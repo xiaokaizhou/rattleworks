@@ -1,0 +1,61 @@
+-- C3D10Orthotropic.antt
+-- RattleWorks v2.1 — Compile-Time Formal Specifications for Second-Order C3D10
+-- Quadratic Tetrahedra, 3D Orthotropic Compliance SPD, Tsai-Wu & 6-Gate Sign-Off
+
+from Rattle.core.specs.Numbers.F64.Properties use IsFinite
+from Rattle.rw_core.specs.CadTopology use IsClosedManifold
+
+-- 1. 4-Point Keast Degree-2 Quadrature Exact Volume Partition on Reference C3D10
+-- Reference tet volume V_ref = 1/6; 4 equal weights w_q = 1/24 => 4 * (1/24) = 4/24 = 1/6
+abbrev pub Keast4WeightNum : ℕ
+Keast4WeightNum = 1
+
+abbrev pub Keast4WeightDen : ℕ
+Keast4WeightDen = 24
+
+abbrev pub Keast4PartitionUnity : Type 0
+Keast4PartitionUnity = (4 * Keast4WeightNum) * 6 ≡ Keast4WeightDen
+
+-- 2. Strictly Positive Quadratic Element Jacobian Across All 4 Keast Points
+abbrev pub JacobianStrictlyPositive : (bad_elems : ℕ) (det_j_min : F64) → Type 0
+JacobianStrictlyPositive bad_elems det_j_min =
+  (bad_elems ≡ 0) × IsFinite det_j_min × (0.0 < det_j_min)
+
+-- 3. 3D Orthotropic Compliance Thermodynamic Positive-Definiteness (S > 0 => K > 0)
+-- Delta_nu = 1 - nu12*nu21 - nu23*nu32 - nu13*nu31 - 2*nu12*nu23*nu31 > 0
+abbrev pub OrthotropicDeltaNu : (e1 e2 e3 nu12 nu23 nu13 : F64) → F64
+OrthotropicDeltaNu e1 e2 e3 nu12 nu23 nu13 =
+  1.0
+    - (nu12 * (nu12 * (e2 / e1)))
+    - (nu23 * (nu23 * (e3 / e2)))
+    - (nu13 * (nu13 * (e3 / e1)))
+    - (2.0 * nu12 * nu23 * (nu13 * (e3 / e1)))
+
+abbrev pub OrthotropicSPD : (e1 e2 e3 g12 g23 g13 nu12 nu23 nu13 : F64) → Type 0
+OrthotropicSPD e1 e2 e3 g12 g23 g13 nu12 nu23 nu13 =
+  (0.0 < e1) × (0.0 < e2) × (0.0 < e3)
+    × (0.0 < g12) × (0.0 < g23) × (0.0 < g13)
+    × (0.0 < OrthotropicDeltaNu e1 e2 e3 nu12 nu23 nu13)
+
+-- 4. Tsai-Wu Composite Failure Envelope Admissibility & Sub-Critical Safety
+abbrev pub TsaiWuEnvelopeValid : (xt xc yt yc s12 tw_index : F64) → Type 0
+TsaiWuEnvelopeValid xt xc yt yc s12 tw_index =
+  (0.0 < xt) × (0.0 < xc) × (0.0 < yt) × (0.0 < yc) × (0.0 < s12)
+    × IsFinite tw_index × (0.0 <= tw_index) × (tw_index < 1.0)
+
+-- 5. Unilateral Penalty-Contact & Coulomb Frictional Snap-Fit Retention Gate
+abbrev pub SnapContactCertified : (k_pen mu f_ins f_ret fos min_fos : F64) → Type 0
+SnapContactCertified k_pen mu f_ins f_ret fos min_fos =
+  (0.0 < k_pen) × (0.0 <= mu) × (0.0 < f_ins) × (f_ins < f_ret) × (min_fos <= fos)
+
+-- 6. Unified Compile-Time 6-Gate Production Hardware Release Witness
+abbrev pub CompileTimeGateCertified :
+  (v e f bnd nm clashes bad_detj step_faces : ℕ)
+  (det_j_min fos min_fos tw_idx : F64) → Type 0
+CompileTimeGateCertified v e f bnd nm clashes bad_detj step_faces det_j_min fos min_fos tw_idx =
+  IsClosedManifold v e f bnd nm
+    × (clashes ≡ 0)
+    × JacobianStrictlyPositive bad_detj det_j_min
+    × (min_fos <= fos)
+    × (tw_idx < 1.0)
+    × (step_faces ≡ f)

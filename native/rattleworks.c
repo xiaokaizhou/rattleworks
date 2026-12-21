@@ -1,5 +1,5 @@
 #define _DARWIN_C_SOURCE
-#define _POSIX_C_SOURCE 199309L
+#define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,6 +10,7 @@
 #include "rw_sim.h"
 #include "rw_export.h"
 #include "rw_sync.h"
+#include "rw_compile_gate.h"
 
 static double now_ms(void) {
     struct timespec ts;
@@ -1261,13 +1262,39 @@ static int run_verify_suite(void) {
 
 int main(int argc, char **argv) {
     if (argc < 2 || strcmp(argv[1], "spec") == 0) {
-        printf("RattleWorks v1.0.0 — Agent-Native SolidWorks-Class CAD + Multiphysics CAE Engine\n"
+        printf("RattleWorks v2.1.0 — Physics-Gated Hardware Compiler, C3D10 Multiphysics CAE & Studio Path Tracer\n"
                "Commands:\n"
-               "  rattleworks spec                  Print compact Agent DSL & MCP reference\n"
-               "  rattleworks verify                Run formal manifold & analytical CAE benchmarks\n"
-               "  rattleworks showcase-all <dir>    Build, simulate & export all 10 industry showcases\n"
-               "  rattleworks serve [port]          Start live Studio GUI & Agent SSE sync server (default 7860)\n");
+               "  rattleworks spec                            Print compact Agent DSL & MCP reference\n"
+               "  rattleworks compile <file.rt> [-o <dir>]    Compile #[cae_gate] .rt module (C3D10 + 6-Gate)\n"
+               "  rattleworks verify                          Run formal manifold & analytical CAE benchmarks\n"
+               "  rattleworks showcase-all <dir>              Build, simulate & export all 10 industry showcases\n"
+               "  rattleworks serve [port]                    Start live Studio GUI & Agent SSE sync server (7860)\n");
         return 0;
+    }
+    if (strcmp(argv[1], "compile") == 0) {
+        if (argc < 3) {
+            fprintf(stderr, "Usage: rattleworks compile <source.rt> [-o <out_dir>] [--render]\n");
+            return 2;
+        }
+        const char *src_file = argv[2];
+        const char *out_dir = "examples/output/compiled";
+        int do_render = 0;
+        for (int i = 3; i < argc; ++i) {
+            if (strcmp(argv[i], "-o") == 0 && i + 1 < argc) out_dir = argv[++i];
+            else if (strcmp(argv[i], "--render") == 0) do_render = 1;
+            else if (argv[i][0] != '-') out_dir = argv[i];
+        }
+        RwCompileResult cres;
+        int rc = rw_compile_rt_file(src_file, out_dir, do_render, &cres);
+        rw_cg_print_diagnostics(&cres, rc == 0 ? stdout : stderr);
+        if (rc == 0) {
+            printf("[rwc PASS] %s -> %s (%u parts, %u tris, 0 clashes, %.2f ms)\n",
+                   cres.module_name, cres.step_path, cres.part_cnt, cres.total_tris, cres.compile_wall_ms);
+        } else {
+            fprintf(stderr, "[rwc ABORT] %u physics/geometry compile error(s) in '%s'; artifacts withheld.\n",
+                    cres.error_cnt, src_file);
+        }
+        return rc;
     }
     if (strcmp(argv[1], "verify") == 0) {
         return run_verify_suite();

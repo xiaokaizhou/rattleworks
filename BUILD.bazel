@@ -28,3 +28,31 @@ rattle_binary(
     srcs = ["crates/rw_mcp/src/main.rt"],
     deps = [":rw_core", ":rw_sim"],
 )
+
+# Hermetic C11 Compile-Time Physics Gate (blocks Bazel target graph on C3D10 / DMU / SPD failure)
+cc_binary(
+    name = "rwc",
+    srcs = ["native/rwc.c"] + glob(["native/*.h"]),
+    copts = ["-std=c11", "-O3", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-pthread"],
+    linkopts = ["-lm", "-pthread"],
+)
+
+cc_binary(
+    name = "rw_compile_gate_runner",
+    srcs = ["native/rattleworks_compile_gate.c"] + glob(["native/*.h"]),
+    copts = ["-std=c11", "-O3", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-pthread"],
+    linkopts = ["-lm", "-pthread"],
+)
+
+genrule(
+    name = "compile_time_physics_gate",
+    srcs = ["examples/juniper_compile_verified.rt"],
+    outs = [
+        "juniper_sunshade_drive_subassembly.step",
+        "juniper_sunshade_drive_subassembly.glb",
+        "juniper_sunshade_drive_subassembly_compile_cert.json",
+        "juniper_sunshade_drive_subassembly_compile_cert.html",
+    ],
+    cmd = "$(location :rw_compile_gate_runner) $(location examples/juniper_compile_verified.rt) $(RULEDIR)",
+    tools = [":rw_compile_gate_runner"],
+)

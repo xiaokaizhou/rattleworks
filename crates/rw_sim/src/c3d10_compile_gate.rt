@@ -1,0 +1,60 @@
+// c3d10_compile_gate.rt — RattleWorks v2.1 Compile-Time Physics Verification Gate
+#![targets("aarch64-macos", "x86_64-linux")]
+#![dialect(Rust)]
+
+ghost {
+    from Rattle.rw_sim.specs.C3D10Orthotropic use
+        JacobianStrictlyPositive OrthotropicSPD TsaiWuEnvelopeValid CompileTimeGateCertified
+};
+
+pub struct CaeGateContract {
+    pub min_fos: f64,
+    pub max_deflection_mm: f64,
+    pub min_f1_hz: f64,
+    pub max_tsai_wu: f64,
+    pub min_clearance_mm: f64,
+}
+
+pub struct CaeGateVerdict {
+    pub bad_detj_elems: u32,
+    pub clash_pairs: u32,
+    pub det_j_min: f64,
+    pub fos_p99: f64,
+    pub u_max_mm: f64,
+    pub f1_hz: f64,
+    pub tsai_wu_max: f64,
+    pub step_faces: u32,
+}
+
+pub fn verify_compile_time_gate(
+    v_cnt: u32,
+    e_cnt: u32,
+    f_cnt: u32,
+    contract: CaeGateContract,
+    verdict: CaeGateVerdict,
+) -> bool
+requires {
+    contract.min_fos >= 1.0
+        && contract.max_deflection_mm > 0.0
+        && contract.min_f1_hz >= 0.0
+        && contract.max_tsai_wu > 0.0
+        && contract.max_tsai_wu <= 1.0
+}
+ensures { |passed: bool|
+    !passed || CompileTimeGateCertified(
+        v_cnt, e_cnt, f_cnt, 0, 0,
+        verdict.clash_pairs, verdict.bad_detj_elems, verdict.step_faces,
+        verdict.det_j_min, verdict.fos_p99, contract.min_fos, verdict.tsai_wu_max
+    )
+}
+{
+    let manifold_ok = (3 * f_cnt) == (2 * e_cnt) && v_cnt >= 4;
+    let dmu_ok = verdict.clash_pairs == 0;
+    let jac_ok = verdict.bad_detj_elems == 0 && verdict.det_j_min > 0.0;
+    let cae_ok = verdict.fos_p99 >= contract.min_fos
+        && verdict.u_max_mm <= contract.max_deflection_mm
+        && verdict.f1_hz >= contract.min_f1_hz
+        && verdict.tsai_wu_max < contract.max_tsai_wu;
+    let step_ok = verdict.step_faces == f_cnt;
+    manifold_ok && dmu_ok && jac_ok && cae_ok && step_ok
+}
